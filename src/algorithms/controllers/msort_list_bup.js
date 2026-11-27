@@ -453,6 +453,7 @@ export function run_msort() {
 
       while (LL.length > 1) {
         chunker.add('MainWhile', (vis, cur_LL, cur_T) => {
+// XXX first call to this shifts lists right
           vis.list.layoutRuns(cur_LL, cur_T);
           vis.list.resetColors(doneColor);
 

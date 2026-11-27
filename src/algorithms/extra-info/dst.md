@@ -15,43 +15,22 @@ a:hover{
 
 -----
 
-Geeks for Geeks Link: [**Binary Search Tree**][G4GLink]
-
-
-[G4GLink]: https://www.geeksforgeeks.org/binary-search-tree-data-structure/
+Digital search trees are not widely used but learning about them is a
+useful stepping stone between binary search trees and tries.
 
 ## Exercises/Exploration
 
-Try inserting data in sorted order. What is the complexity?  How about
-reverse sorted?
+For a BST, an "inorder" (or "LNR") traversal of the tree visits the nodes
+in sorted order. Show that this is not the case for a DST. Are there
+one or more subset of the nodes in a DST that are visited in sorted order?
 
-The "balanced" input option is designed to produce a best possible
-ordering for building a binary search tree.  Can you figure out how it
-works? Can you design an algorithm to produce this ordering?
+Compare how BST and DST perform for sorted input.
 
-In a *complete* binary tree, every non-leaf node has two children. If we
-number the levels of the tree from 1 (being the root), how many nodes
-are at level *n* in a complete binary tree? If the height is *h* (the
-level of the leaves), how many nodes are there in total?
+Can you find an example list of insertions where DST results in a less
+balanced tree than BST?
 
-Compare and contrast the recursive and iterative versions of the BST
-code.
+Suppose the order that bits were examined was reversed (so the *least*
+significant bit was examined at the root, etc). What advantages and/or
+disadvantages would this bring?
 
-How can the code be modified to allow duplicate keys, in different tree
-nodes? Assume that for equal keys, we insert into the right subtree.
-Write search code that, given a key, returns the *list* of all nodes
-that contain the key. When we find a node containing the key, is it
-necessary to search the left subtree?
-
-The insertion code here traverses down the tree using two variables
-(the current
-subtree c and parent p) and the last key comparison is repeated.
-Re-write the code so the extra variable and comparison are avoided.
-What are the advantages and disadvantages of your coding compared to
-the AIA code?
-
-In a programming language that supports explicit pointers, you can have
-a version of insert that takes a key and a pointer to a tree (that is,
-a pointer to a pointer to a record), and inserts the key into the (pointed
-to) tree.  Try coding this iteratively and compare it to the AIA code.
 
