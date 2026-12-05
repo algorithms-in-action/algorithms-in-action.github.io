@@ -589,70 +589,74 @@ class GraphTracer extends Tracer {
   }
 
   layoutBST(root = 0, sorted = false) {
-    this.root = root;
-    this.callLayout = { method: this.layoutBST, args: arguments };
-    const rect = this.getRect();
-    // If there is a sole node, it centers it.
-    const middleX = (rect.left + rect.right) / 2;
-    const middleY = (rect.top + rect.bottom) / 2;
-    if (this.nodes.length === 1) {
-      const [node] = this.nodes;
-      node.x = middleX;
-      node.y = middleY;
-      this.radius = null;
-      return;
-    }
-
-    // Traversal of the entire tree, counting number of nodes.
-    let maxDepth = 0;
-    const nodeDepth = {};
-    let marked = {};
-    const recursiveAnalyze = (id, depth) => {
-      marked[id] = true;
-      nodeDepth[id] = depth;
-      if (maxDepth < depth) maxDepth = depth;
-      const linkedNodeIds = this.findLinkedNodeIds(id, false);
-      for (const linkedNodeId of linkedNodeIds) {
-        if (marked[linkedNodeId]) continue;
-        recursiveAnalyze(linkedNodeId, depth + 1);
-      }
-    };
-    recursiveAnalyze(root, 0);
-    this.dynamic_node(maxDepth);
-
-    // Calculates node's x and y.
-    // adjust hGap to some function of node number later//
-    const hGap = rect.width - 150;
-    const vGap = rect.height / (maxDepth === 0? 1: maxDepth);
-    marked = {};
-    const recursivePosition = (node, h, v) => {
-      marked[node.id] = true;
-      // 120 magic number to center root node//
-      node.x = rect.left + h * hGap + 120;
-      node.y = rect.top + v * vGap;
-      const linkedNodes = this.findLinkedNodes(node.id, false);
-      if (sorted) linkedNodes.sort((a, b) => a.id - b.id);
-      for (const linkedNode of linkedNodes) {
-        if (marked[linkedNode.id]) continue;
-        const edge = this.findEdge(node.id, linkedNode.id, false);
-        const direction = edge && edge.source === node.id ? edge.direction : undefined;
-        if (direction === 'right' || (direction === undefined && linkedNode.id > node.id)) {
-          if (node.id > this.root) {
-            recursivePosition(linkedNode, h + 1 / (v * v + 1), v + 1);
-          } else {
-            recursivePosition(linkedNode, h + 1 / (v * v + 1), v + 1);
-          }
-        } else if (direction === 'left' || (direction === undefined && linkedNode.id < node.id)) {
-          if (node.id < this.root) {
-            recursivePosition(linkedNode, h - 1 / (v * v + 1), v + 1);
-          } else {
-            recursivePosition(linkedNode, h - 1 / (2 * v + 1), v + 1);
-          }
-        }
-      }
-    };
-    const rootNode = this.findNode(root);
-    recursivePosition(rootNode, 0, 0);
+    return this.layoutAVL(root, sorted);
+// console.log('layoutBST', root, sorted);
+//     this.root = root;
+//     this.callLayout = { method: this.layoutBST, args: arguments };
+//     const rect = this.getRect();
+//     // If there is a sole node, it centers it at top
+//     const middleX = (rect.left + rect.right) / 2;
+//     const middleY = (rect.top + rect.bottom) / 2;
+//     if (this.nodes.length === 1) {
+//       const [node] = this.nodes;
+//       // node.x = middleX;
+//       node.x = rect.left + 120; // see magic numbers below
+//       // node.y = middleY;
+//       node.y = rect.top;
+//       this.radius = null;
+//       return;
+//     }
+// 
+//     // Traversal of the entire tree, counting number of nodes.
+//     let maxDepth = 0;
+//     const nodeDepth = {};
+//     let marked = {};
+//     const recursiveAnalyze = (id, depth) => {
+//       marked[id] = true;
+//       nodeDepth[id] = depth;
+//       if (maxDepth < depth) maxDepth = depth;
+//       const linkedNodeIds = this.findLinkedNodeIds(id, false);
+//       for (const linkedNodeId of linkedNodeIds) {
+//         if (marked[linkedNodeId]) continue;
+//         recursiveAnalyze(linkedNodeId, depth + 1);
+//       }
+//     };
+//     recursiveAnalyze(root, 0);
+//     this.dynamic_node(maxDepth);
+// 
+//     // Calculates node's x and y.
+//     // adjust hGap to some function of node number later//
+//     const hGap = rect.width - 150;
+//     const vGap = rect.height / (maxDepth === 0? 1: maxDepth);
+//     marked = {};
+//     const recursivePosition = (node, h, v) => {
+//       marked[node.id] = true;
+//       // 120 magic number to center root node//
+//       node.x = rect.left + h * hGap + 120;
+//       node.y = rect.top + v * vGap;
+//       const linkedNodes = this.findLinkedNodes(node.id, false);
+//       if (sorted) linkedNodes.sort((a, b) => a.id - b.id);
+//       for (const linkedNode of linkedNodes) {
+//         if (marked[linkedNode.id]) continue;
+//         const edge = this.findEdge(node.id, linkedNode.id, false);
+//         const direction = edge && edge.source === node.id ? edge.direction : undefined;
+//         if (direction === 'right' || (direction === undefined && linkedNode.id > node.id)) {
+//           if (node.id > this.root) {
+//             recursivePosition(linkedNode, h + 1 / (v * v + 1), v + 1);
+//           } else {
+//             recursivePosition(linkedNode, h + 1 / (v * v + 1), v + 1);
+//           }
+//         } else if (direction === 'left' || (direction === undefined && linkedNode.id < node.id)) {
+//           if (node.id < this.root) {
+//             recursivePosition(linkedNode, h - 1 / (v * v + 1), v + 1);
+//           } else {
+//             recursivePosition(linkedNode, h - 1 / (2 * v + 1), v + 1);
+//           }
+//         }
+//       }
+//     };
+//     const rootNode = this.findNode(root);
+//     recursivePosition(rootNode, 0, 0);
   }
 
   layoutRandom() {
@@ -1187,8 +1191,8 @@ class GraphTracer extends Tracer {
       }
     }
       if (max_height > 3) {
-        let radius = 37 - (max_height - 3) * 8;
-          if (radius < 10) radius = 10;
+        let radius = 37 - (max_height - 3) * 5;
+          if (radius < 20) radius = 20;
             this.radius = radius;
       } 
       else {
@@ -1251,10 +1255,8 @@ class GraphTracer extends Tracer {
 
   ////////////////////////AVL tree layout/////////////////////
   // Copied from BST version - probably should have just generalised it
-  // or at least re-factor the code
-  // XXX actually, BST now seems to use this code - could delete
-  // original code?
-  layoutAVL(root = 0, sorted = false) {
+  // or at least re-factor the code.  Now used for all BST variants.
+  layoutAVL(root = 0, sorted = true) {
 
     //reflash the Node
 
@@ -1262,13 +1264,17 @@ class GraphTracer extends Tracer {
     this.root = root;
     this.callLayout = { method: this.layoutAVL, args: arguments };
     const rect = this.getRect();
-    // If there is a sole node, it centers it.
+    // If there is a sole node, it centers it at top
     const middleX = (rect.left + rect.right) / 2;
     const middleY = (rect.top + rect.bottom) / 2;
     if (this.nodes.length === 1) {
       const [node] = this.nodes;
-      node.x = middleX;
-      node.y = middleY;
+      // node.x = middleX;
+      // node.y = middleY;
+      // node.x = middleX;
+      node.x = rect.left + 120; // see magic numbers below
+      // node.y = middleY;
+      node.y = rect.top;
       this.radius = null;
       return;
     }
@@ -1292,7 +1298,7 @@ class GraphTracer extends Tracer {
     // Calculates node's x and y.
     // adjust hGap to some function of node number later//
     const hGap = rect.width - 150;
-    const vGap = rect.height / (maxDepth === 0? 1: maxDepth);
+    const vGap = rect.height / (maxDepth <= 4? 4: maxDepth);
     marked = {};
     const recursivePosition = (node, h, v) => {
       marked[node.id] = true;

@@ -423,23 +423,27 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                     pushTreeDepthBox(vis.graph, nodeIds, d);
                 }
                 else {
-                    // add temporary node
-                    vis.graph.addNode(k, k);
+                    // We avoid the recursion boxes and Empty subtree
+                    // etc for the first insertion (simpler + avoids
+                    // glitch where Empty node is displayed in the wrong
+                    // place)
                     if (p !== null) {
+                        // add temporary node
+                        vis.graph.addNode(k, k);
                         vis.graph.addEdge(p, k);
+                        vis.graph.addNodeToRectStack(k, p);
+                        if (isAVL) {
+                            vis.graph.updateHeight(k, 1);
+                        }
+                        // Add a rectangle for the node
+                        pushTreeDepthBox(vis.graph, [k], d);
+                        // Add a empty rectangle to display "Empty"
+                        vis.graph.pushRectStack([], 'Empty');
+                        vis.graph.rectangle_size();
+                        // Pause the layout then remove the node
+                        vis.graph.setPauseLayout(true);
+                        vis.graph.removeNode(k);
                     }
-                    vis.graph.addNodeToRectStack(k, p);
-                    if (isAVL) {
-                        vis.graph.updateHeight(k, 1);
-                    }
-                    // Add a rectangle for the node
-                    pushTreeDepthBox(vis.graph, [k], d);
-                    // Add a empty rectangle to display "Empty"
-                    vis.graph.pushRectStack([], 'Empty');
-                    vis.graph.rectangle_size();
-                    // Pause the layout then remove the node
-                    vis.graph.setPauseLayout(true);
-                    vis.graph.removeNode(k);
                 }
             }
         },
@@ -491,6 +495,11 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                 vis.graph.setNodeColor(r, colors.NEW_N);
                 if (isAVL) {
                     vis.graph.updateHeight(r, 1);
+                    // need to position first node correctly
+                    if (p === null) vis.graph.layoutAVL(r, true, false);
+                } else {
+                    // need to position first node correctly
+                    if (p === null) vis.graph.layoutBST(r, true);
                 }
                 if (p !== null) { // not needed??
                     vis.graph.addEdge(p, r);
@@ -1480,6 +1489,8 @@ function addSplaySearchSnapshotChunk(chunker, root, target) {
     );
 }
 
+// XXX This is currently used only for splay trees - others have a
+// separate controller (could merge some time?)
 // XXX interface currently uses true/false/'splay' to select a tree type;
 // consider replacing it with named options in a future refactor.
 // default is recursive BST insertion 
@@ -1541,7 +1552,7 @@ export function createTreeInsertionController(isAVLp = false) {
                         vis.graph.setPauseLayout(false);
                         vis.graph.setMoveRatio(1);
                         vis.graph.setSize(1.2);
-                        vis.graph.setZoom(0.5);
+                        // vis.graph.setZoom(0.8);
                     },
                     [],
                     1
@@ -1576,7 +1587,7 @@ export function createTreeInsertionController(isAVLp = false) {
                                 graph.setPauseLayout(false);
                                 graph.setMoveRatio(1);
                                 graph.setSize(1.2);
-                                graph.setZoom(0.5);
+                                graph.setZoom(0.7);
                             }
                             if (graph.clearRectangles) graph.clearRectangles();
                             clearTreePointerLabels(graph, true);
@@ -1674,92 +1685,96 @@ export function createTreeInsertionController(isAVLp = false) {
                 return root;
             }
 
-            // initialise the first key insertion
-            // We now skip boxes etc even when recursion is expanded and
-            // don't highlight new node (otherwise an extra chunk is
-            // needed and there are already more than enough for such a
-            // conceptually simple case)
-            chunker.add(
-                `Main`,
-                (vis, elements, k) => {
-                    // Set initial function information
-                    showTreeOperation(vis.graph, 'insert', k);
-                    vis.graph.setFunctionInsertText();
-                    // initialise the tree with the first key with box
-/*
-                    vis.graph.addNode(k, k);
-                    if (isAVL) {
-                        vis.graph.updateHeight(k, 1);
-                    }
-                    vis.graph.layoutAVL(k, true, false);
-                   
-                    if (isRecursionExpanded()) {
-                        // Pause the layout then remove the node, keep the rectangle
-                        vis.graph.pushRectStack([k], `Depth 1`);
-                        vis.graph.pushRectStack([], 'Empty');
-                        vis.graph.rectangle_size();
-                    }
-                    vis.graph.setPauseLayout(true);
-                    vis.graph.removeNode(k);
-*/
-                },
-                [nodes, nodes[0], nodes[0].parentNode],
-                1
-            );
-
-            // empty second chunker
-            chunker.add('if t = Empty', (vis) => null, [], 1)
-
-            // Insert the first key into the rectangle
-            chunker.add('return n',
-                (vis, k) => {
-                    vis.graph.addNode(k, k);
-                    // vis.graph.layoutBST(root, true);
-
-                    if (isAVL) {
-                        vis.graph.updateHeight(k, 1);
-                    }
-                    vis.graph.layoutAVL(k, true, false);
-                },
-                [nodes[0]],
-                1
-            );
-            chunker.add(
-                `Done`,
-                (vis, k) => {
-                    vis.graph.setFunctionName(`Inserted: ${k}`);
-                    vis.graph.setFunctionInsertText();
-                },
-                [nodes[0]],
-                1
-            );
-
-            // store the global root node
-            let globalRoot = insertTree(null, nodes[0], { avl: isAVL });
-
-            // insert the rest of the keys into the tree
-            // - this builds a recursive tree structure
-            // (maybe we could start with the empty tree and get rid
-            // of the code for the first node above)
-            for (let i = 1; i < nodes.length; i++) {
-                globalRoot = insertOrSearch(chunker, globalRoot, nodes[i], i, { avl: isAVL });
-            }
-            // finalise the visualisation
-            chunker.add(`Main`,
-                vis => {
-                    vis.graph.setFunctionName("Finished");
-                    vis.graph.setFunctionInsertText();
-                    if (isAVL) {
-                        vis.graph.setFunctionNode(null);
-                        vis.graph.setFunctionBalance(null);
-                        // vis.graph.clearSelect_Circle_Count();
-                    }
-                    vis.graph.clearRectangles();
-                },
-                [],
-                1
-            );
-            return globalRoot;
+//             // initialise the first key insertion (not used now???)
+//             // We now skip boxes etc even when recursion is expanded and
+//             // don't highlight new node (otherwise an extra chunk is
+//             // needed and there are already more than enough for such a
+//             // conceptually simple case)
+//             chunker.add(
+//                 `Main`,
+//                 (vis, elements, k) => {
+//                     // Set initial function information
+// console.log('First Main chunk');
+//                     showTreeOperation(vis.graph, 'insert', k);
+//                     vis.graph.setFunctionInsertText();
+//                     // initialise the tree with the first key with box
+// /*
+//                     vis.graph.addNode(k, k);
+//                     if (isAVL) {
+//                         vis.graph.updateHeight(k, 1);
+//                     }
+//                     vis.graph.layoutAVL(k, true, false);
+//                    
+//                     if (isRecursionExpanded()) {
+//                         // Pause the layout then remove the node, keep the rectangle
+//                         vis.graph.pushRectStack([k], `Depth 1`);
+//                         vis.graph.pushRectStack([], 'Empty');
+//                         vis.graph.rectangle_size();
+//                     }
+//                     vis.graph.setPauseLayout(true);
+//                     vis.graph.removeNode(k);
+// */
+//                 },
+//                 [nodes, nodes[0], nodes[0].parentNode],
+//                 1
+//             );
+// 
+//             // empty second chunker
+//             chunker.add('if t = Empty', (vis) => null, [], 1)
+// 
+//             // Insert the first key into the rectangle
+//             chunker.add('return n',
+//                 (vis, k) => {
+// console.log('At return n, adding node', k);
+//                     vis.graph.setPauseLayout(false);
+//                     vis.graph.addNode(k, k);
+//                     // vis.graph.layoutBST(root, true);
+// 
+//                     if (isAVL) {
+//                         vis.graph.updateHeight(k, 1);
+//                     }
+//                     vis.graph.layoutAVL(k, false);
+//                 },
+//                 [nodes[0]],
+//                 1
+//             );
+//             chunker.add(
+//                 `Done`,
+//                 (vis, k) => {
+//                     vis.graph.setFunctionName(`Inserted: ${k}`);
+//                     vis.graph.setFunctionInsertText();
+//                 },
+//                 [nodes[0]],
+//                 1
+//             );
+// 
+//             // store the global root node
+//             let globalRoot = null;
+//             // let globalRoot = insertTree(null, nodes[0], { avl: isAVL });
+// 
+//             // insert the rest of the keys into the tree
+//             // - this builds a recursive tree structure
+//             // (maybe we could start with the empty tree and get rid
+//             // of the code for the first node above)
+//             for (let i = 1; i < nodes.length; i++) {
+//                 globalRoot = insertOrSearch(chunker, globalRoot, nodes[i], i, { avl: isAVL });
+//             }
+//             // finalise the visualisation
+//             chunker.add(`Main`,
+//                 vis => {
+//                     vis.graph.setFunctionName("Finished");
+//                     vis.graph.setFunctionInsertText();
+//                     if (isAVL) {
+//                         vis.graph.setFunctionNode(null);
+//                         vis.graph.setFunctionBalance(null);
+//                         // vis.graph.clearSelect_Circle_Count();
+//                     }
+//                     vis.graph.clearRectangles();
+//                 },
+//                 [],
+//                 1
+//             );
+//             return globalRoot;
         }
     };
 }

@@ -50,7 +50,7 @@ export default {
       tree[root] = {};
       chunker.add(1, vis => {
         vis.graph.setFunctionName('Tree is Empty');
-        vis.graph.setZoom(0.5);
+        vis.graph.setZoom(0.7);
       });
       chunker.add(1, (vis, key) => {
         vis.graph.setFunctionName('Insert:');

@@ -951,20 +951,21 @@ class GraphRenderer extends Renderer {
         <g>
 
           {/* Text */}
-          <text className={classes(styles.select_color)}
+          {/* <text className={classes(styles.select_color) */}
+          <text className={classes(styles.text)}
             textAnchor="middle"
-            fontSize={50} // font size
-            x={- 80}
-            y={- 350}
+            // fontSize={40} // font size
+            x={ 500}
+            y={ -325}
           >
             {text}
           </text>
 
-          {/* Function Name */}
+          {/* Function Name (insert/search typically) */}
           <text className={classes(styles.text)}
-            x={+ 0}
-            y={+ 350}
-            textAnchor="middle">
+            x={- 500}
+            y={+ -325}
+            textAnchor="left">
             <tspan className={styles.pseudocode_function}>
               {this.props.data.functionName}
             </tspan>

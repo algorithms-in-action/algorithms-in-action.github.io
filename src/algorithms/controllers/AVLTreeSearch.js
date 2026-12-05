@@ -70,8 +70,9 @@ export default {
         let current = root;
         let parent = null;
 
+        // now called BST_Search in pseudocode - copied code
         chunker.add('AVL_Search(t, k)', (vis, c, p, t) => {
-            vis.graph.setZoom(0.55);
+            // vis.graph.setZoom(0.55);
             // Remove all the recursion rectangles first
             vis.graph.popAllRectStack();
             // remove any highlighting etc

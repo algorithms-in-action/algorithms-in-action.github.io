@@ -150,6 +150,7 @@ class LinkedListTracer extends Tracer {
       const node = new ListNode(v, k);
 
       node.pos.x = this.layout.start.x + i * this.layout.gap;
+console.log('Set', i, node.pos.x);
       node.pos.y = this.layout.start.y;
 
       if (prevKey) this.nodes.get(prevKey).nextKey = k;
@@ -388,7 +389,7 @@ class LinkedListTracer extends Tracer {
   layoutRuns(
     runHeads,
     tailsArray = [],
-    startX = 80,
+    startX = 20,
     dataY = 150,
     referenceY = 50,
     runGap = 0
@@ -438,6 +439,7 @@ class LinkedListTracer extends Tracer {
           y: referenceY,
         };
         referenceNode.referenceKey = this.indexToKey.get(head) || null;
+console.log('Ref ', x, referenceY);
       }
 
       run.forEach((node, i) => {
@@ -445,6 +447,7 @@ class LinkedListTracer extends Tracer {
           x: x + i * this.layout.gap,
           y: dataY,
         };
+console.log('Node ', x + i * this.layout.gap, dataY);
       });
 
       x += Math.max(run.length, 1) * this.layout.gap + runGap;
@@ -453,7 +456,8 @@ class LinkedListTracer extends Tracer {
     this.applyTags();
   }
 
-  moveChainDown(startIndex, tailsArray = [], verticalGap = 100) {
+  // not used?? see moveChainBelow
+  moveChainDown(startIndex, tailsArray = [], verticalGap = 95) {
     if (!startIndex || startIndex === 'Null') return;
 
     const firstKey = this.indexToKey.get(startIndex);
@@ -479,8 +483,10 @@ class LinkedListTracer extends Tracer {
   }
 
   // used inside merge operation in mergesorts so the two lists to merge
-  // are separated vertically
-  moveChainBelow(leftStart, rightStart, tailsArray = [], verticalGap = 105) {
+  // are separated vertically. Default verticalGap avoids running into stack
+  // display for top-down mergesort. XXX shouldn't have these magic numbers
+  // spread around, probably better to pass in offset from default (+ or -)
+  moveChainBelow(leftStart, rightStart, tailsArray = [], verticalGap = 95) {
     if (!rightStart || rightStart === 'Null') return;
     const T = tailsArray;
 

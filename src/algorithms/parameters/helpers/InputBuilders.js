@@ -67,7 +67,8 @@ export const genUniqueRandSearchList = (num, min, max) => {
   const failIndex = Math.floor(Math.random() * set.length);
   const randFailKey = set[failIndex];
   const currIndex = result.indexOf(randFailKey);
-  const searchFailIndex = Math.floor(Math.random() * (currIndex + 1));
+  // ensure searchFailIndex >= 1 to avoid empty tree search
+  const searchFailIndex = Math.floor(Math.random() * (currIndex))+1;
 
   result.splice(searchFailIndex, 0, `?${randFailKey}`);
 

@@ -431,6 +431,7 @@ export function run_msort() {
         LL.push(L);
 
         chunker.add('assign_LRtail', (vis, cur_L, cur_LL, cur_T) => {
+// XXX may cause problems with stepping back to here; further is ok
           vis.list.layoutRuns(cur_LL, cur_T);
           vis.list.assignTag('L', cur_L);
           vis.list.colorChain(cur_L, sortColor, cur_T);
@@ -496,7 +497,9 @@ export function run_msort() {
           chunker.add('init R', (vis, cur_L, cur_R, cur_T) => {
             vis.list.assignTag('L', cur_L);
             vis.list.assignTag('R', cur_R);
-            vis.list.moveChainBelow(cur_L, cur_R, cur_T, 100);
+            // XXX best avoid magic number.  We move a bit more than
+            // default because we have plenty of room.
+            vis.list.moveChainBelow(cur_L, cur_R, cur_T, 110);
             vis.list.colorChains(
                 cur_L,
                 cur_R,
@@ -563,6 +566,8 @@ export function run_msort() {
 
           LR++;
 
+// XXX if we execute this chunk then go back to init LL code, lists are
+// too far left, back to T <- L.tail somehow????
           chunker.add('next_pair', (vis, cur_LR) => {
             vis.list.setMotion(true);
             vis.list.assignTag('L', undefined);

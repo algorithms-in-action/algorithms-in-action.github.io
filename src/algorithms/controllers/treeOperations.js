@@ -40,7 +40,7 @@ function createTreeOperationsController({ avl = false, recursive = false } = {})
           graph.setPauseLayout(false);
           graph.setMoveRatio(1);
           graph.setSize(1.2);
-          graph.setZoom(0.5);
+          graph.setZoom(0.7);
           graph.isWeighted = avl;
           graph.setText('');
           graph.setFunctionName(`${operation === 'insert' ? 'Insert' : 'Search'}: ${key}`);
