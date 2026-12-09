@@ -42,6 +42,20 @@ import { getRotationBookmarks, startRotationMovement, advanceRotationMovement, d
 
 import { clearTreeHighlights, highlightTreePath, centerRotatedRoot, lowerRotatedPivot, showTreeOperation, pushTreeDepthBox, trimTreeDepthBoxes, clearTreePointerLabels } from './helpers/treeOperationHelpers';
 
+// import { operationChunker } from './treeOperations';
+// XXX copied - should import
+function operationChunker(chunker, type) {
+  return {
+    add(bookmark, ...args) {
+      const mapped = typeof bookmark === 'object'
+        ? { ...bookmark, bookmark: `${type}_${bookmark.bookmark}` }
+        : `${type}_${bookmark}`;
+      chunker.add(mapped, ...args);
+    },
+  };
+}
+
+
 // Moving to new color scheme
 // XXX Currently code is a bit shit  due to previous use of older color
 // scheme interface - worth cleaning up
@@ -176,7 +190,7 @@ function addAVLRightRotationChunks(chunker, event) {
                     vis.graph.updateTID(tt4, 't4');
                 } else {
                     // if t4 is null, show "t4 is Empty" on the graph
-                    vis.graph.setTagInfo('t4 ');
+                    vis.graph.setText('t4 is Empty');
                 }
     
                 // -- following code is for visualising the rotation step by step --
@@ -228,7 +242,7 @@ function addAVLRightRotationChunks(chunker, event) {
 
     // update height in the graph, it will overwrite the tid as well
     chunker.add('recompute heights of t6 and t2', (vis, r, h1, t, h2, d, h3) => {
-            vis.graph.setTagInfo('');
+            vis.graph.setText('');
             vis.graph.updateHeight(r, h1);
             vis.graph.updateHeight(t, h2);
             if (d !== null) vis.graph.updateHeight(d, h3);
@@ -248,6 +262,7 @@ function addAVLRightRotationChunks(chunker, event) {
                 graph_clear(vis.graph);
               
                 finishRotationLayout(vis.graph, g, false);
+                vis.graph.setMoveRatio(1);
                 vis.graph.rectangle_size();
             },
             [parentNode ? globalRootKey : temp.key, parentNode ? parentNode.key : null, A.key, R.key],
@@ -303,7 +318,7 @@ function addAVLLeftRotationChunks(chunker, event) {
                     vis.graph.updateTID(tt4, 't4');
                 } else {
                     // if t4 is null, show "t4 is Empty" on the graph
-                    vis.graph.setTagInfo('t4 ');
+                    vis.graph.setText('t4 is Empty');
                 }
     
                 // -- following code is for visualising the rotation step by step --
@@ -357,7 +372,7 @@ function addAVLLeftRotationChunks(chunker, event) {
 
     // update height in the graph
     chunker.add('recompute heights of t2 and t6', (vis, r, h1, t, h2, d, h3) => {
-            vis.graph.setTagInfo('');
+            vis.graph.setText('');
             vis.graph.updateHeight(r, h1);
             vis.graph.updateHeight(t, h2);
             if (d !== null) vis.graph.updateHeight(d, h3);
@@ -374,6 +389,7 @@ function addAVLLeftRotationChunks(chunker, event) {
                 // vis.graph.clearSelect_Circle_Count();
                 graph_clear(vis.graph);
                 finishRotationLayout(vis.graph, g, false);
+                vis.graph.setMoveRatio(1);
                 vis.graph.rectangle_size();
             },
             [parentNode ? globalRootKey : temp.key, parentNode ? parentNode.key : null, A.key, R.key],
@@ -586,34 +602,39 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
         case 'height-update':
             // update height in the graph
             chunker.add('root(t).height = 1 + max(left(t).height, right(t).height)',
-        (vis, r, h) => {
+        (vis, r, h, bal) => {
             vis.graph.updateHeight(r, h);
+            if (-1 <= bal && bal <= 1)
+                vis.graph.setText(`Node ${r} height diff. ${bal} (balanced)`);
+            else
+                vis.graph.setText(`Node ${r} height diff. ${bal} (UNBALANCED)`);
         },
-        [root.key, root.height],
+        [root.key, root.height, balance],
         depth
     );
             break;
         case 'balance':
             // update the balance factor in the graph
-            chunker.add('switch balanceCase of', (vis, r) => {
-        vis.graph.setFunctionNode(`${r}`);
-        // vis.graph.clearSelect_Circle_Count();
-        // vis.graph.setSelect_Circle_Count(r);
-        vis.graph.setFunctionBalance(balance);
-    }, [root.key], depth);
+            chunker.add('switch balanceCase of', (vis, r, bal) => {
+                // vis.graph.clearSelect_Circle_Count();
+                // vis.graph.setSelect_Circle_Count(r);
+                // vis.graph.setFunctionNode(`${r}`);
+                // vis.graph.setFunctionBalance(bal);
+            }, [root.key, balance], depth);
             switch (event.balanceCase) {
                 case 'LL': chunker.add('perform right rotation to re-balance t',
             (vis, r, b, rl, rll) => {
                 // show the rotation type and the node to be rotated
-                vis.graph.setFunctionInsertText(` balanceCase: LL`);
+                // vis.graph.setText(` balanceCase: LL`);
                 // vis.graph.clearSelect_Circle_Count();
                 // vis.graph.setSelect_Circle_Count(r);
-                vis.graph.setFunctionNode(`${r}`);
+                // vis.graph.setFunctionNode(`${r}`);
 
                 // highlight edges involved in the rotation case
                 graph_clear(vis.graph);
                 graph_visit(vis.graph, rl, r);
                 graph_visit(vis.graph, rll, rl);
+                vis.graph.setText('');
 
             },
             [root.key, balance, root.left.key, root.left.left ? root.left.left.key : null],
@@ -622,8 +643,8 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                 case 'RR': chunker.add('perform left rotation to re-balance t',
             (vis, r, b, rr, rrr) => {
                 // show the rotation type and the node to be rotated
-                vis.graph.setFunctionInsertText(` balanceCase: RR`);
-                vis.graph.setFunctionNode(`${r}`);
+                // vis.graph.setText(` balanceCase: RR`);
+                // vis.graph.setFunctionNode(`${r}`);
                 // vis.graph.clearSelect_Circle_Count();
                 // vis.graph.setSelect_Circle_Count(r);
 
@@ -631,6 +652,7 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                 graph_clear(vis.graph);
                 graph_visit(vis.graph, rr, r);
                 graph_visit(vis.graph, rrr, rr);
+                vis.graph.setText('');
             },
             [root.key, balance, root.right.key, root.right.right ? root.right.right.key : null],
             depth
@@ -638,15 +660,16 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                 case 'LR': chunker.add('perform left rotation on the left subtree',
             (vis, r, b, rl, rlr) => {
                 // show the rotation type and the node to be rotated
-                vis.graph.setFunctionInsertText(` balanceCase: LR`);
+                // vis.graph.setText(` balanceCase: LR`);
                 // vis.graph.clearSelect_Circle_Count();
                 // vis.graph.setSelect_Circle_Count(r);
-                vis.graph.setFunctionNode(`${r}`);
+                // vis.graph.setFunctionNode(`${r}`);
                 
                 // highlight edges involved in the rotation case
                 graph_clear(vis.graph);
                 graph_visit(vis.graph, rl, r);
                 graph_visit(vis.graph, rlr, rl);
+                vis.graph.setText('');
             },
             [root.key, balance, root.left.key, root.left.right ? root.left.right.key : null],
             depth
@@ -654,8 +677,8 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                 case 'RL': chunker.add('perform right rotation on the right subtree',
             (vis, r, b, rr, rrl) => {
                 // show the rotation type and the node to be rotated
-                vis.graph.setFunctionInsertText(` balanceCase: RL`);
-                vis.graph.setFunctionNode(`${r}`);
+                // vis.graph.setText(` balanceCase: RL`);
+                // vis.graph.setFunctionNode(`${r}`);
                 // vis.graph.clearSelect_Circle_Count();
                 // vis.graph.setSelect_Circle_Count(r);
 
@@ -663,11 +686,12 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                 graph_clear(vis.graph);
                 graph_visit(vis.graph, rr, r);
                 graph_visit(vis.graph, rrl, rr);
+                vis.graph.setText('');
             },
             [root.key, balance, root.right.key, root.right.left ? root.right.left.key : null],
             depth
         ); break;
-                default: chunker.add('case Balanced', (vis) => null, [], depth); break;
+                default: chunker.add('case Balanced', (vis) => {vis.graph.setText('');}, [], depth); break;
             }
             break;
         case 'rotation':
@@ -843,14 +867,15 @@ function isSplayDepthExpanded(operationType, recursionBlocks = [], mode = 'opera
 }
 
 function getSplayCaseLabel(splayCase, rotationCount) {
-    if (rotationCount <= 0) return 'No rotation';
-    if (rotationCount === 1 || splayCase === 'LE' || splayCase === 'RE') {
-        return `Zig (${splayCase})`;
+    switch (splayCase) {
+        case 'E': return `empty`;
+        case 'LE': return `left-empty`;
+        case 'RE': return `right-empty`;
+        case 'LL': return `left-left...`;
+        case 'RL': return `right-left...`;
+        case 'LR': return `left-right...`;
+        case 'RR': return `right-right...`;
     }
-    if (splayCase === 'LL' || splayCase === 'RR') {
-        return `Zig-Zig (${splayCase})`;
-    }
-    return `Zig-Zag (${splayCase})`;
 }
 
 function addSplayDepthBox(graph, frame, operationType, rotationCount, recursionBlocks, mode, deletionPhase) {
@@ -862,9 +887,6 @@ function addSplayDepthBox(graph, frame, operationType, rotationCount, recursionB
     )) return;
 
     pushTreeDepthBox(graph, frame.nodeKeys, frame.depth, true);
-    graph.setFunctionInsertText(
-        ` splayCase: ${getSplayCaseLabel(frame.splayCase, rotationCount)}`,
-    );
 }
 
 function countSplayRotationsByDepth(events) {
@@ -935,7 +957,7 @@ export function addSplayRotationChunk(
     deletionPhase = 1,
 ) {
     const bookmarks = getRotationBookmarks(event.direction);
-    const rotationName = `${event.direction === 'right' ? 'Right' : 'Left'} rotation: ${event.pivotKey}`;
+    // const rotationName = `${event.direction === 'right' ? 'Right' : 'Left'} rotation: ${event.pivotKey}`;
     const caseLabel = getSplayCaseLabel(event.splayCase, rotationCount);
     const rotationDepth = event.depth + 1;
 
@@ -953,7 +975,7 @@ export function addSplayRotationChunk(
                     `${caseLabel}: rotate ${rotation.pivotKey}`,
                 );
                 if (graph.setFunctionInsertText) {
-                    graph.setFunctionInsertText(` splayCase: ${caseLabel}`);
+                    graph.setText(`Path ${caseLabel}`);
                 }
             },
             [event],
@@ -984,10 +1006,10 @@ export function addSplayRotationChunk(
                 );
             }
             graph.setNodeColor(rotation.pivotKey, colors.ROT_N);
-            graph.setFunctionName(rotationName);
-            if (graph.setFunctionInsertText) {
-                graph.setFunctionInsertText(` splayCase: ${caseLabel}`);
-            }
+            // graph.setFunctionName(rotationName);
+            // if (graph.setFunctionInsertText) {
+                // graph.setText(`Path ${caseLabel}`);
+            // }
         },
         [event],
         rotationDepth,
@@ -1031,7 +1053,7 @@ export function addSplayRotationChunk(
                     colors.ROT_N,
                 );
             } else if (graph.setTagInfo) {
-                graph.setTagInfo('t4 ');
+                graph.setText('t4 is Empty');
             }
             advanceRotationMovement(graph, rotation.pivotKey, rotation.newRootKey, { resize: true });
         },
@@ -1080,33 +1102,41 @@ export function addSplayRotationChunk(
             if (graph.setTagInfo) graph.setTagInfo('');
             graph.directed(true);
             finishRotationLayout(graph, explicitRootKey === null ? graph.getRoot() : explicitRootKey);
+            graph.setMoveRatio(1);
             if (graph.rectangle_size) graph.rectangle_size();
-            graph.setFunctionName(
-                isSplayDepthExpanded(operationType, [], mode, deletionPhase)
-                    ? `${caseLabel} — ${rotationName}`
-                    : rotationName,
-            );
-            if (graph.setFunctionInsertText) {
-                graph.setFunctionInsertText(` splayCase: ${caseLabel}`);
-            }
+            // graph.setFunctionName(
+                // isSplayDepthExpanded(operationType, [], mode, deletionPhase)
+                    // ? `${caseLabel} — ${rotationName}`
+                    // : rotationName,
+            // );
+            // if (graph.setFunctionInsertText) {
+                // graph.setText(`Path ${caseLabel}`);
+            // }
         },
         [event, renderedRootKey],
         rotationDepth,
     );
 
     // Resume the Splay caller after the rotation has returned its subtree root.
-    chunker.add(event.bookmark, () => {}, [event], event.depth);
+    // We call layout to finalise the incremental rotation layout,
+    chunker.add(event.bookmark, (vis, r, del) => {
+        const graph = vis.graph;
+        if (del !== 2) graph.layoutBST(r);
+        if (graph.rectangle_size) graph.rectangle_size();
+    }, [renderedRootKey, deletionPhase], event.depth);
 }
 
 // Register all primitive rotations for one Splay operation. A Zig-Zig or
 // Zig-Zag case selects its case once, then reuses two left/right primitives.
 // The rendered global root is advanced after each root-level rotation.
+// XXX doesn't seem to be called from anywhere???
 export function addSplayRotationChunks(
     chunker,
     events,
     operationType = 'insert',
     initialRenderedRootKey = null,
 ) {
+console.log('addSplayRotationChunks', initialRenderedRootKey);
     const rotationEvents = events.filter(event => event.type === 'rotation');
     const rotationsByDepth = countSplayRotationsByDepth(rotationEvents);
     const shownCaseDepths = new Set();
@@ -1156,8 +1186,8 @@ function addSplayCallChunks(
             trimTreeDepthBoxes(graph, callerDepth);
             clearTreePointerLabels(graph, true);
             showTreeOperation(graph, operationType, target);
-            graph.setFunctionInsertText(caller
-                ? ` splayCase: ${getSplayCaseLabel(caller.splayCase, rotationsByDepth[caller.depth] || 0)}`
+            graph.setText(caller
+                ? `Path ${getSplayCaseLabel(caller.splayCase, rotationsByDepth[caller.depth] || 0)}`
                 : undefined);
         }, [depth, frame, key], depth);
     }
@@ -1174,6 +1204,7 @@ function addSplayCallChunks(
             clearTreePointerLabels(graph);
             showTreeOperation(graph, operationType, target);
             graph.setFunctionInsertText();
+            graph.setText('');
             if (currentFrame.nodeKeys.length > 0) {
                 addSplayDepthBox(graph, currentFrame, operationType, count, blocks, mode, deletionPhase);
             }
@@ -1184,6 +1215,9 @@ function addSplayCallChunks(
         // Keep call entry and depth-box creation at splay-enter above.
         chunker.add('switchPath', (vis, pathNodes, target) => {
             const graph = vis.graph;
+            graph.setText(
+                `Path ${getSplayCaseLabel(frame.splayCase, rotationCount)}`,
+            );
             clearTreeHighlights(graph);
             showTreeOperation(graph, operationType, target);
             highlightTreePath(graph, pathNodes, {
@@ -1192,7 +1226,7 @@ function addSplayCallChunks(
             });
         }, [path, key], depth);
         chunker.add(getSplayCaseBookmark(splayCase), (vis, currentCase, count) => {
-            vis.graph.setFunctionInsertText(` splayCase: ${getSplayCaseLabel(currentCase, count)}`);
+            vis.graph.setText(`Path ${getSplayCaseLabel(currentCase, count)}`);
         }, [splayCase, rotationCount], depth);
 
         if (index + 1 < callFrames.length) {
@@ -1239,13 +1273,14 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
     }
 
     addSplayCallChunks(chunker, events.slice(0, firstBranch), 'delete', key, initialRootKey, mode);
+    chunker.add('Del_not_found', (vis, accessedKey, searchedKey) => {
+        const graph = vis.graph;
+        clearTreeHighlights(graph);
+        graph.setNodeColor(accessedKey, colors.NOT_EQ_N || colors.PATH_N);
+        graph.setPauseLayout(false);
+        graph.layoutBST(accessedKey, true);
+    }, [rootKey, key], 0);
     if (action === 'not-found') {
-        chunker.add('Del_not_found', (vis, accessedKey, searchedKey) => {
-            const graph = vis.graph;
-            clearTreeHighlights(graph);
-            graph.setNodeColor(accessedKey, colors.NOT_EQ_N || colors.PATH_N);
-            graph.setFunctionName(`Key ${searchedKey} not found — last accessed key ${accessedKey} at root`);
-        }, [rootKey, key], 0);
         addLabel('Del_return2', `Key ${key} not found — no node deleted`);
         return result;
     }
@@ -1273,63 +1308,87 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
 
     const secondCallEvents = events.slice(firstBranch + 1, -1);
     const leftRootKey = secondCallEvents.find(event => event.type === 'call-enter').rootKey;
-    chunker.add('Del_init_temp', (vis, deletedKey, rightKey) => {
-        const graph = vis.graph;
-        if (rightKey !== null) {
-            graph.setPauseLayout(true);
-            graph.removeEdge(deletedKey, rightKey);
-            graph.setPauseLayout(false);
-            if (graph.updateTID) graph.updateTID(rightKey, 'temp');
-        }
-        graph.setNodeColor(deletedKey, colors.ROT_N);
-        graph.setFunctionName(`Save right subtree of ${deletedKey} in temp`);
-        graph.setFunctionInsertText();
-    }, [key, rightSubtreeKey], 0);
-    chunker.add('Del_init_temp', (vis, deletedKey, leftKey) => {
+    chunker.add('Del_init_temp', (vis, deletedKey, leftKey, rightKey) => {
         const graph = vis.graph;
         graph.setPauseLayout(true);
+        graph.updateTID(leftKey, 'L');
+        graph.removeEdge(deletedKey, leftKey);
+        if (rightKey !== null) {
+            graph.removeEdge(deletedKey, rightKey);
+            graph.setPauseLayout(false);
+            // XXX would be nice to move rightKey subtree to the right
+            // here (or in next chunk)
+            graph.updateTID(deletedKey, 't');
+            graph.updateTID(rightKey, 'R');
+        } else {
+            graph.setText('R = Empty');
+        }
+        graph.setNodeColor(deletedKey, colors.DEL_N);
+        // graph.setText('Save right subtree');
+    }, [key, leftRootKey, rightSubtreeKey], 0);
+    chunker.add('Del_root_node', (vis, deletedKey, leftKey, rightKey) => {
+        const graph = vis.graph;
+        graph.setText('');
+        graph.updateTID(leftKey, 't');
+        // move old right subtree so it doesn't get in the way
+        graph.moveTree(rightKey, 380, 50);
+        graph.setPauseLayout(true);
         graph.removeNode(deletedKey);
-        graph.setPauseLayout(false);
-        graph.layoutBST(leftKey, true);
-    }, [key, leftRootKey], 0);
+        // graph.setPauseLayout(false);
+        // graph.layoutBST(leftKey, true);
+    }, [key, leftRootKey, rightSubtreeKey], 0);
     addSplayCallChunks(chunker, secondCallEvents, 'delete', key, leftRootKey, mode, 2);
 
     chunker.add('Del_use_temp', (vis, newRootKey, rightKey) => {
         const graph = vis.graph;
-        if (rightKey !== null) {
-            graph.setPauseLayout(true);
-            graph.addEdge(newRootKey, rightKey);
-            graph.setPauseLayout(false);
-        }
-        clearTreePointerLabels(graph);
-        graph.setFunctionName('t.right <- temp (attach saved right subtree)');
-        graph.setFunctionInsertText();
-    }, [result.key, rightSubtreeKey], 0);
-    chunker.add('Del_return4', (vis, newRootKey, deletedKey) => {
-        const graph = vis.graph;
-        trimTreeDepthBoxes(graph, 0);
-        clearTreePointerLabels(graph, true);
         clearTreeHighlights(graph);
+        if (rightKey !== null) {
+            // graph.setPauseLayout(true);
+            graph.setMoveRatio(0.3); // smooth transition somewhat
+            // weird error if we don't explicitly call layoutAVL
+            graph.layoutAVL(newRootKey, true);
+            graph.setPauseLayout(false);
+            graph.addEdge(newRootKey, rightKey);
+            // XXX would be nice to updateTID one chunk earlier and
+            // move rightKey back into position also
+            graph.updateTID(rightKey, 'R');
+            graph.updateTID(newRootKey, 't');
+        } else {
+            graph.setMoveRatio(0.3); // smooth transition somewhat
+            graph.layoutAVL(newRootKey, true);
+        }
+        graph.setPauseLayout(false);
+        // graph.setText('Re-attach old right subtree');
+    }, [result.key, rightSubtreeKey], 0);
+    chunker.add('Del_return4', (vis, newRootKey, deletedKey, rightKey) => {
+        const graph = vis.graph;
+        clearTreePointerLabels(graph);
+        // graph.updateTID(rightKey, '');
+        // graph.updateTID(newRootKey, '');
+        trimTreeDepthBoxes(graph, 0);
+        // clearTreePointerLabels(graph, true);
         graph.directed(true);
+        graph.setMoveRatio(1);
         graph.layoutBST(newRootKey, true);
         graph.setFunctionName(`Deleted: ${deletedKey}`);
-        graph.setFunctionInsertText();
-    }, [result.key, key], 0);
+        graph.setText('');
+    }, [result.key, key, rightSubtreeKey], 0);
     return result;
 }
 
 function getSplayInsertionMessage(event) {
     switch (event.action) {
-        case 'empty-tree':
-            return `Insert ${event.key} into the empty tree`;
+        // case 'empty-tree':
+            // return `Insert ${event.key} into the empty tree`;
         case 'insert-left':
-            return `Insert ${event.key} above and left of ${event.rootKey}`;
+            return `${event.key} goes above and left of ${event.rootKey}`;
         case 'insert-right':
-            return `Insert ${event.key} above and right of ${event.rootKey}`;
+            return `${event.key} goes above and right of ${event.rootKey}`;
         case 'duplicate':
             return `Duplicate ignored: ${event.key}`;
         default:
-            return `Insert: ${event.key}`;
+            return ``;
+            // return `Insert: ${event.key}`;
     }
 }
 
@@ -1357,8 +1416,9 @@ function addSplayInsertionBranchChunk(chunker, event) {
                 graph.setNodeColor(insertion.rootKey, rootColor);
             }
 
-            graph.setFunctionName(getSplayInsertionMessage(insertion));
-            graph.setFunctionInsertText();
+            // graph.setFunctionName(getSplayInsertionMessage(insertion));
+            // graph.setFunctionInsertText();
+            graph.setText(getSplayInsertionMessage(insertion));
         },
         [event],
         0,
@@ -1489,14 +1549,17 @@ function addSplaySearchSnapshotChunk(chunker, root, target) {
     );
 }
 
-// XXX This is currently used only for splay trees - others have a
-// separate controller (could merge some time?)
+// Used for insertion, search and deletion now.
+// XXX This is currently used only for splay trees - others have this
+// controller created it seems but run() here is only called for splay
+// trees.
 // XXX interface currently uses true/false/'splay' to select a tree type;
 // consider replacing it with named options in a future refactor.
 // default is recursive BST insertion 
 // If isAVL = true we have recursive AVLT insertion
 // If isInsert = true 
 export function createTreeInsertionController(isAVLp = false) {
+console.log('createTreeInsertionController', isAVLp);
     const isSplayController = (isAVLp === 'splay');
     const isAVL = (isAVLp === true);
     // const treeType = isAVL ? 'AVL' : 'BST'; // no longer used
@@ -1528,6 +1591,7 @@ export function createTreeInsertionController(isAVLp = false) {
             mode = 'operations',
             initialRoot = null,
         }) {
+console.log('TreeInsertionController.run', operations, nodes);
             const operationList = isSplayController
                 ? (
                     Array.isArray(operations)
@@ -1622,6 +1686,18 @@ export function createTreeInsertionController(isAVLp = false) {
                         return;
                     }
 
+                    // Splay tree insertion of (single) key
+                    // New insertion algorithm
+const g4gInsert = true;
+if (!g4gInsert) {
+    const {type, value} = operation;
+    const current = operationChunker(chunker, type);
+    insertOrSearch(current, root, value, operationIndex, { operation: 'search', mode: 'operations' });
+    return;
+}
+
+                    // Splay tree insertion of (single) key (original
+                    // Geeks for Geeks version)
                     const initialRootKey = root === null ? null : root.key;
                     const algorithmEvents = [];
                     const recordEvent = event => algorithmEvents.push(event);
@@ -1678,7 +1754,7 @@ export function createTreeInsertionController(isAVLp = false) {
 
                         graph.setNodeColor(snapshotRoot, rootColor);
                         graph.setFunctionName(insertion.action === 'duplicate' ? getSplayInsertionMessage(insertion) : `Inserted: ${insertedKey}`);
-                        graph.setFunctionInsertText();
+                        graph.setText('');
                     }, [root.key, key, insertionEvent], 0);
                 });
 
@@ -1782,6 +1858,7 @@ export function createTreeInsertionController(isAVLp = false) {
 // If isAVL = true we have recursive AVLT search (NOT USED/TESTED)
 // NOTE: we currently only use this code for BSTRec search
 // AVLT search uses iterative BST search
+// XXX Not sure if it's ever used now, actually
 export function createTreeSearchController(isAVLp = false) {
     // const treeType = isAVL ? 'AVL' : 'BST'; // no longer used
     // const functionPrefix = isAVL ? 'AVLT' : 'BST';
@@ -1808,6 +1885,7 @@ export function createTreeSearchController(isAVLp = false) {
         // nodes used for insert; visualiser and target used for search
         run(chunker, { visualiser, target }) {
 
+console.log('TreeSearchController.run', isAVLp);
             // get whole tree from the visualiser
             const flatTree = visualiser.graph.instance.getTree();
             let rootKey = visualiser.graph.instance.getRoot();

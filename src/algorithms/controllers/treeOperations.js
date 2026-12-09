@@ -7,7 +7,7 @@ import { fromFlatTree, toFlatTree, getTreePath } from './helpers/treeUtils';
 import { clearTreeHighlights } from './helpers/treeOperationHelpers';
 import { resetTreeAnimationState } from './helpers/treeAnimationState';
 
-function operationChunker(chunker, type) {
+export function operationChunker(chunker, type) {
   return {
     add(bookmark, ...args) {
       const mapped = typeof bookmark === 'object'
@@ -18,11 +18,16 @@ function operationChunker(chunker, type) {
   };
 }
 
+// This controller created for non-splay BST variants, but run() not
+// used for iterative BST (see binaryTreeInsertion.js); only used for
+// recursive BST and AVL trees
 function createTreeOperationsController({ avl = false, recursive = false } = {}) {
+console.log('createTreeOperationsController', avl, recursive);
   const insertion = avl ? avlInsertion : recursive ? recursiveInsertion : bstInsertion;
   return {
     initVisualisers: () => insertion.initVisualisers({ visualiser: {} }),
     run(chunker, { operations = [], nodes = [] }) {
+console.log('TreeOperationsController', avl, recursive, operations, nodes);
       const sequence = operations.length ? operations : nodes.map(value => ({ type: 'insert', value }));
       let root = null;
       sequence.forEach(({ type, value }, index) => {

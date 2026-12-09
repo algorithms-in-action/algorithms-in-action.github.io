@@ -124,8 +124,8 @@ export function insertTree(root, key, {
     let balanceCase = null;
     if (avl) {
       updateHeight(current);
-      emit('height-update', depth, parent, { root: current });
       const balance = height(current.left) - height(current.right);
+      emit('height-update', depth, parent, { root: current, balance });
       balanceCase = 'Balanced';
       if (balance > 1) balanceCase = key < current.left.key ? 'LL' : 'LR';
       else if (balance < -1) balanceCase = key > current.right.key ? 'RR' : 'RL';

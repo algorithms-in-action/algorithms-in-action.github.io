@@ -69,7 +69,7 @@ class GraphTracer extends Tracer {
     this.istc = false;
     this.radius = null;
 
-    // used in AVL trees
+    // used in AVL trees + related
     this.pauseLayout = false;
     this.rotPos = {};
     this.moveRatio = 1;
@@ -1255,7 +1255,8 @@ class GraphTracer extends Tracer {
 
   ////////////////////////AVL tree layout/////////////////////
   // Copied from BST version - probably should have just generalised it
-  // or at least re-factor the code.  Now used for all BST variants.
+  // or at least re-factor the code.  Now used for all BST variants (not DST
+  // or trie though).
   layoutAVL(root = 0, sorted = true) {
 
     //reflash the Node
@@ -1337,6 +1338,27 @@ class GraphTracer extends Tracer {
     };
     const rootNode = this.findNode(root);
     recursivePosition(rootNode, 0, 0);
+  }
+
+  // move all nodes in tree a fixed distance in x and y directions
+  // Called with id of root node
+  moveTree(root = 0, dx = 0, dy = 0) {
+  let marked = {};
+  let moveTreeRec = (id, dx, dy) => {
+      if(!marked[id]) {
+        marked[id] = true;
+        let n = this.findNode(id);
+        n.x += dx;
+        n.y += dy;
+        const linkedNodeIds = this.findLinkedNodeIds(id, false);
+        for (const linkedNodeId of linkedNodeIds) {
+          moveTreeRec(linkedNodeId, dx, dy);
+        }
+      }
+    }
+    // Note: === null doesn't work
+    if (root === undefined || root == null) return;
+    moveTreeRec(root, dx, dy);
   }
 
   /**

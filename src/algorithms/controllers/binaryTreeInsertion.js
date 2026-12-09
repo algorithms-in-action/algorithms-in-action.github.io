@@ -46,6 +46,7 @@ export default {
     const tree = initialTree || {};
     const hasRoot = initialRoot !== undefined && initialRoot !== null;
     const root = hasRoot ? initialRoot : nodes[0];
+console.log('run BST insert', nodes);
     if (!hasRoot) {
       tree[root] = {};
       chunker.add(1, vis => {
@@ -81,6 +82,7 @@ export default {
 */
           vis.graph.setFunctionName("Insert:");
           vis.graph.setFunctionInsertText(` ${k} `);
+console.log('BST insert', index, visited, rr, k);
         },
         [i, visitedList, root, element],
       );

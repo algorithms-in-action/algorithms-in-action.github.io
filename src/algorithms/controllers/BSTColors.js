@@ -20,4 +20,6 @@ export const BSTColors = {
     FOUND_N: "var(--leaf)",
     FOUND_E: "var(--leaf)",
     NOT_EQ_N: "var(--apple)",
+    // Deletion stuff
+    DEL_N: "var(--stone)", // essentially deleted
 }

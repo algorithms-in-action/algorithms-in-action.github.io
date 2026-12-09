@@ -206,9 +206,13 @@ ST_Delete(t, k) // delete key k from tree t; return result \\B Del
   \\In{
     return t.right // return t minus the root \\B Del_return3
   \\In}
-  temp <- t.right \\B Del_init_temp
-  t <- t.left with maximum key moved to root \\Ref DelSplay2
-  t.right <- temp \\B Del_use_temp
+  L,R <- t.left,t.right // save subtrees \\B Del_init_temp
+  \\Expl{ At this point the root node will never be accessed again. It
+          is effectively deleted.
+  \\Expl}
+  t <- L // deleted node is now inaccessible  \\B Del_root_node
+  Move maximum key in t to root \\Ref DelSplay2
+  t.right <- R // restore right subtree \\B Del_use_temp
   \\Expl{ We add the previous right subtree so the tree now contains
     all previous elements except k.
   \\Expl}

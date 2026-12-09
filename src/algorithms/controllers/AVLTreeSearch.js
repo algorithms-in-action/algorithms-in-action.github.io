@@ -76,8 +76,8 @@ export default {
             // Remove all the recursion rectangles first
             vis.graph.popAllRectStack();
             // remove any highlighting etc
-            vis.graph.setFunctionInsertText("(t, " + target + ")");
-            vis.graph.setFunctionName("BST_Search");
+            // vis.graph.setFunctionInsertText("(t, " + target + ")");
+            // vis.graph.setFunctionName("BST_Search");
             uncolor(vis.graph, t);
             visitn(vis.graph, c, p);
         }, [current, parent, tree]);
@@ -102,12 +102,13 @@ export default {
             } else {
                 chunker.add('if n.key = k', (vis, c, p) => {
                     vis.graph.setNodeColor(c, colors.FOUND_N);
-                }, [node, parent]);
-                chunker.add('return t', (vis, c, p) => {
-                    // vis.graph.setNodeColor(c, colors.FOUND_N);
-                    // vis.graph.setEdgeColor(p, c, colors.FOUND_E);
                     vis.graph.setText('Key found');
                 }, [node, parent]);
+                // chunker.add('return t', (vis, c, p) => {
+                    // vis.graph.setNodeColor(c, colors.FOUND_N);
+                    // vis.graph.setEdgeColor(p, c, colors.FOUND_E);
+                    // vis.graph.setText('Key found');
+                // }, [node, parent]);
                 return 'success';
             }
 
