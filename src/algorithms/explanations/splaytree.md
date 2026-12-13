@@ -76,18 +76,17 @@ key will end up at the root.
 
 ### Search
 
-Search for a key can be done by splaying with the key then simply checking
-if the root node contains the key.
+Search can be done using standard BST search, following by splaying the
+tree with the search key.  A more efficient alternative (done here) is
+to splay with the key then simply check if the root node contains the key.
 
 ### Insertion
 
-Insertion of a key can be done by splaying with the key then (because
-there are no keys between the new key and the key in the root) the new
-key can be inserted as a new root with minimal rearrangement of other
-nodes and pointers (if the key already exists in the tree it will be in
-the root and the insertion can be ignored). One child of the new root
-node will be the old root node and the other child will be a child of
-the old root node that has been moved (see the code for details).
+The simplest insertion method (used here) is to insert the key using
+the standard BST insertion algorithm (here we use the recursive
+coding) followed by splaying with the key. This requires two traversals
+down the tree but with different coding it can be done with a single
+traversal.
 
 ### Rotations
 

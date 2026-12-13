@@ -59,7 +59,7 @@ console.log('TreeOperationsController', avl, recursive, operations, nodes);
         const found = path.length > 0 && path[path.length - 1] === value;
         if (type === 'insert') {
           if (recursive || avl) {
-            root = insertOrSearch(current, root, value, index, { avl, mode: 'operations' });
+            root = insertOrSearch(current, root, value, index, { avl, mode: 'operations' }, 1);
           } else {
             const tree = bstInsertion.run(current, {
               nodes: [value], tree: toFlatTree(root), root: root ? root.key : null,
@@ -67,7 +67,7 @@ console.log('TreeOperationsController', avl, recursive, operations, nodes);
             root = fromFlatTree(root ? root.key : value, tree);
           }
         } else if (recursive) {
-          insertOrSearch(current, root, value, index, { operation: 'search', mode: 'operations' });
+          insertOrSearch(current, root, value, index, { operation: 'search', mode: 'operations' }, 1);
         } else {
           iterativeSearch.run(current, {
             target: value, tree: toFlatTree(root), root: root ? root.key : null,

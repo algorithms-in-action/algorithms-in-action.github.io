@@ -278,7 +278,8 @@ class SplayTree {
 
   static search(root, key, onEvent = null, onCall = null) {
     const observer = onCall ? call => onCall({ ...call, operation: 'search' }) : null;
-    return SplayTree.splay(root, key, onEvent, null, 1, observer);
+    // Note: call depth starts at 2 for splay
+    return SplayTree.splay(root, key, onEvent, null, 2, observer);
   }
 
   static insert(root, key, onEvent = null, onCall = null) {
@@ -288,8 +289,17 @@ class SplayTree {
     }
 
     const observer = onCall ? call => onCall({ ...call, operation: 'insert' }) : null;
-    const splayedRoot = SplayTree.splay(root, key, onEvent, null, 1, observer);
+    const splayedRoot = SplayTree.splay(root, key, onEvent, null, 2, observer);
+console.log('splayedRoot', splayedRoot, root, key);
+// new version - just splayed tree (key already inserted)
+//if (splayedRoot) return splayedRoot;
 
+// XXX needs a clean up - extra stuff re duplicate is generated (was in
+// geeks for geeks coding) then ignored.  We are now guaranteed a
+// "duplicate" will be found since we insert first (with BST alg) but
+// (I think) the calling code currently expects a duplicate or other event
+// to be reported - just returning without the extra event causes
+// problems.
     // Duplicate keys are ignored. Splaying still moves the existing node to
     // the root, which is the expected Splay Tree access behaviour.
     if (splayedRoot.key === key) {
@@ -302,31 +312,33 @@ class SplayTree {
       return splayedRoot;
     }
 
-    const newRoot = SplayTree.newNode(key);
-
-    if (key < splayedRoot.key) {
-      SplayTree.reportInsertion(
-        onEvent,
-        'insert-left',
-        key,
-        splayedRoot.key,
-      );
-      newRoot.left = splayedRoot.left;
-      newRoot.right = splayedRoot;
-      splayedRoot.left = null;
-    } else {
-      SplayTree.reportInsertion(
-        onEvent,
-        'insert-right',
-        key,
-        splayedRoot.key,
-      );
-      newRoot.left = splayedRoot;
-      newRoot.right = splayedRoot.right;
-      splayedRoot.right = null;
-    }
-
-    return newRoot;
+// We can safely get rid of the following (non-duplicate case) though:
+// 
+//     const newRoot = SplayTree.newNode(key);
+// 
+//     if (key < splayedRoot.key) {
+//       SplayTree.reportInsertion(
+//         onEvent,
+//         'insert-left',
+//         key,
+//         splayedRoot.key,
+//       );
+//       newRoot.left = splayedRoot.left;
+//       newRoot.right = splayedRoot;
+//       splayedRoot.left = null;
+//     } else {
+//       SplayTree.reportInsertion(
+//         onEvent,
+//         'insert-right',
+//         key,
+//         splayedRoot.key,
+//       );
+//       newRoot.left = splayedRoot;
+//       newRoot.right = splayedRoot.right;
+//       splayedRoot.right = null;
+//     }
+// 
+//     return newRoot;
   }
 
   /**

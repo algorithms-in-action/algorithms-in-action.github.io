@@ -24,6 +24,11 @@ W3Schools Link (with rotation animation): [**AVL Trees**][W3Link]
 
 Compare and contrast AVL trees and Splay trees.
 
+Compare and contrast simple binary search trees and splay trees when the
+input is sorted.  What is the complexity in each case?  Suppose we then
+search for each key in order. What is the complexity in the BST case and
+how are things different for splay trees?
+
 Explore how splay trees adjust with repeated search operations. Given
 any splay tree, can you come up with a strategy to turn it into a
 "worst case" tree where no node has two children?  Given a worst case
@@ -38,9 +43,23 @@ right subtree.  Write search code that, given a key, returns the *list*
 of all nodes that contain the key. When we find a node containing the key,
 is it necessary to search the left subtree?
 
-The AIA splay code is recursive.  What possible ways are there to
-write a non-recursive version? What alternative ways could insert and
-search be coded?
+The AIA splay code is recursive.  What possible ways are there to write
+a non-recursive version?  Would the resulting trees be identical if the
+depth of the tree is even?  What if it is odd?
+
+What alternative ways could insert and search be coded? Code a version
+of insertion that uses a single traversal down the tree.
+
+In the Geeks for Geeks insertion code (see link above)
+inserts a key by splaying with the key then (because
+there are no keys between the new key and the key in the root) the new
+key can be inserted as a new root with minimal rearrangement of other
+nodes and pointers (if the key already exists in the tree it will be in
+the root and the insertion can be ignored). One child of the new root
+node will be the old root node and the other child will be a child of
+the old root node that has been moved (see the code for details).
+Compare this with the more standard approach.
+
 
 ## Tarjan
 

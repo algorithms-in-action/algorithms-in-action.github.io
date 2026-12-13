@@ -103,7 +103,8 @@ export function pushTreeDepthBox(graph, nodeKeys, depth, resize = false) {
 }
 
 export function trimTreeDepthBoxes(graph, depth) {
-    while (graph.rectangles && graph.rectangles.length > depth) {
+    // Note: top level splay call is depth 2
+    while (graph.rectangles && graph.rectangles.length && graph.rectangles.length > depth-1) {
         graph.popRectStack();
     }
 }

@@ -56,7 +56,9 @@ export const genUniqueRandSearchList = (num, min, max) => {
 
     /*makes random index to splice into guaranteed to be after original value
       so search is guaranteed to be successful*/
-    const searchIndex = Math.floor(Math.random() * (result.length - currIndex)) + (currIndex + 1);
+    let searchIndex = Math.floor(Math.random() * (result.length - currIndex)) + (currIndex + 1);
+    // ensure we do a few inserts before a search
+    searchIndex = Math.max(searchIndex, 5);
     result.splice(searchIndex, 0, `?${randKey}`);
   }
 
@@ -67,8 +69,9 @@ export const genUniqueRandSearchList = (num, min, max) => {
   const failIndex = Math.floor(Math.random() * set.length);
   const randFailKey = set[failIndex];
   const currIndex = result.indexOf(randFailKey);
-  // ensure searchFailIndex >= 1 to avoid empty tree search
-  const searchFailIndex = Math.floor(Math.random() * (currIndex))+1;
+  let searchFailIndex = Math.floor(Math.random() * (currIndex))+1;
+  // ensure we do a few inserts before a search
+  searchFailIndex = Math.max(searchFailIndex, 5);
 
   result.splice(searchFailIndex, 0, `?${randFailKey}`);
 

@@ -47,9 +47,10 @@ import { clearTreeHighlights, highlightTreePath, centerRotatedRoot, lowerRotated
 function operationChunker(chunker, type) {
   return {
     add(bookmark, ...args) {
-      const mapped = typeof bookmark === 'object'
-        ? { ...bookmark, bookmark: `${type}_${bookmark.bookmark}` }
-        : `${type}_${bookmark}`;
+      // const mapped = typeof bookmark === 'object'
+        // ? { ...bookmark, bookmark: `${type}_${bookmark.bookmark}` }
+        // : `${type}_${bookmark}`;
+      const mapped = bookmark;
       chunker.add(mapped, ...args);
     },
   };
@@ -72,12 +73,16 @@ const uncolor = (graph, root) => {
 
 // Global flag for insert/search (set when controller init is run)
 
-// checks if either recursive call is expanded
+// checks if either recursive call is expanded in BST insertion code
+// (splay recursion done elsewhere)
+// Note there is a mode prefix in some cases so we check that
 function isRecursionExpanded(inserting = true, mode = null) {
   const activeMode = mode || (inserting ? 'insertion' : 'search');
   const prefix = activeMode === 'operations' ? `${inserting ? 'insert' : 'search'}_` : '';
-  return areExpanded([`${prefix}recurseLeft`], activeMode)
-      || areExpanded([`${prefix}recurseRight`], activeMode);
+  return areExpanded([`recurseLeft`], activeMode)
+      || areExpanded([`recurseRight`], activeMode)
+      || areExpanded([`${prefix}recurseLeft`], activeMode)
+      || areExpanded([`${prefix}recurseRight`], activeMode)
 }
 
 // Algorithm-specific metadata stays here, outside the shared structural helpers.
@@ -405,7 +410,7 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
     const isAVL = event.algorithm === 'avl';
     switch (event.type) {
         case 'call-enter':
-            // init global fagl used for colouring
+            // init global flag used for colouring
             // visualise the basic information of the insertion
             chunker.add(`Main`,
         (vis, k, d, index, r, p, rr) => {
@@ -508,6 +513,7 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
                 vis.graph.setPauseLayout(false);
                 vis.graph.addNode(r, r);
                 getTreeAnimationState(vis.graph).newNode = r;
+                vis.graph.setText('');
                 vis.graph.setNodeColor(r, colors.NEW_N);
                 if (isAVL) {
                     vis.graph.updateHeight(r, 1);
@@ -807,17 +813,17 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
     }
 }
 
-export function insertOrSearch(chunker, root, key, currIndex, { avl = false, operation = 'insert', mode = null } = {}) {
+export function insertOrSearch(chunker, root, key, currIndex, { avl = false, operation = 'insert', mode = null } = {}, depth = 1) {
     const isInsert = operation === 'insert';
     const onEvent = event => addTreeAlgorithmEventChunks(chunker, event, currIndex, mode);
     const result = isInsert
-        ? insertTree(root, key, { avl, onEvent })
-        : searchTree(root, key, { onEvent });
+        ? insertTree(root, key, { avl, onEvent }, depth)
+        : searchTree(root, key, { onEvent }, depth);
     chunker.add('Done', (vis, k, r) => {
         // vis.graph.setZoom(0.55);
         // Remove all the recursion rectangles first
         vis.graph.popAllRectStack();
-        if (isInsert) {
+        if (isInsert && depth === 1) {
             vis.graph.setFunctionName(`Inserted: ${k}`);
             vis.graph.setFunctionInsertText();
         }
@@ -826,7 +832,7 @@ export function insertOrSearch(chunker, root, key, currIndex, { avl = false, ope
         // vis.graph.layoutBST(currentRootKey, true);
         // vis.graph.setFunctionName(`Search: ${target}`);
         // vis.graph.setFunctionInsertText();
-    }, [key, root === null ? null : root.key], 1);
+    }, [key, root === null ? null : root.key], depth);
     return isInsert ? result : (result === null ? 'fail' : 'success');
 }
 
@@ -863,7 +869,19 @@ function isSplayDepthExpanded(operationType, recursionBlocks = [], mode = 'opera
         ? 'search_splay'
         : operationType === 'delete' ? `DelSplay${deletionPhase}` : 'insert_splay';
 
-    return areExpanded([operationBlock, ...recursionBlocks], mode);
+    // XXX should clean up code with operationBlock + recursionBlocks -
+    // not needed.  If operationBlock (top level call) isn't expanded
+    // all the chunks inside will be skipped anyway. recursionBlocks
+    // gives blocks used to get to current point and likewise, if they
+    // are not expanded the chunks are skipped.  What we really want is
+    // to show rectangles if and only if the pseudocode shows recursion
+    // with the current level of expansion + we could stop at a chunk
+    // that could draw a rectangle.
+    // return areExpanded([operationBlock, ...recursionBlocks]);
+    return areExpanded(['LL-recurse']) || 
+           areExpanded(['LR-recurse']) || 
+           areExpanded(['RL-recurse']) || 
+           areExpanded(['RR-recurse']);
 }
 
 function getSplayCaseLabel(splayCase, rotationCount) {
@@ -1136,7 +1154,6 @@ export function addSplayRotationChunks(
     operationType = 'insert',
     initialRenderedRootKey = null,
 ) {
-console.log('addSplayRotationChunks', initialRenderedRootKey);
     const rotationEvents = events.filter(event => event.type === 'rotation');
     const rotationsByDepth = countSplayRotationsByDepth(rotationEvents);
     const shownCaseDepths = new Set();
@@ -1365,7 +1382,7 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
         clearTreePointerLabels(graph);
         // graph.updateTID(rightKey, '');
         // graph.updateTID(newRootKey, '');
-        trimTreeDepthBoxes(graph, 0);
+        trimTreeDepthBoxes(graph, 0); // gets rid of all boxes
         // clearTreePointerLabels(graph, true);
         graph.directed(true);
         graph.setMoveRatio(1);
@@ -1401,6 +1418,7 @@ function addSplayInsertionBranchChunk(chunker, event) {
         'insert-right': 'insert-test-right',
         duplicate: 'insert-duplicate',
     }[event.action];
+    if (event.action != 'duplicate') // ignore duplicate chunk
     chunker.add(
         bookmark,
         (vis, insertion) => {
@@ -1559,7 +1577,6 @@ function addSplaySearchSnapshotChunk(chunker, root, target) {
 // If isAVL = true we have recursive AVLT insertion
 // If isInsert = true 
 export function createTreeInsertionController(isAVLp = false) {
-console.log('createTreeInsertionController', isAVLp);
     const isSplayController = (isAVLp === 'splay');
     const isAVL = (isAVLp === true);
     // const treeType = isAVL ? 'AVL' : 'BST'; // no longer used
@@ -1591,7 +1608,6 @@ console.log('createTreeInsertionController', isAVLp);
             mode = 'operations',
             initialRoot = null,
         }) {
-console.log('TreeInsertionController.run', operations, nodes);
             const operationList = isSplayController
                 ? (
                     Array.isArray(operations)
@@ -1642,6 +1658,8 @@ console.log('TreeInsertionController.run', operations, nodes);
                         );
                     }
 
+                    // skip initial chunk for insert - done elsewhere
+                    if (type !== 'insert')
                     chunker.add(
                         type === 'search' ? '1' : type === 'delete' ? 'Del' : 'Main',
                         (vis, operationType, currentKey, initialize) => {
@@ -1688,19 +1706,49 @@ console.log('TreeInsertionController.run', operations, nodes);
 
                     // Splay tree insertion of (single) key
                     // New insertion algorithm
-const g4gInsert = true;
+const g4gInsert = false;
 if (!g4gInsert) {
     const {type, value} = operation;
     const current = operationChunker(chunker, type);
-    insertOrSearch(current, root, value, operationIndex, { operation: 'search', mode: 'operations' });
-    return;
+                   // Insert chunk the insert_ST, then a pre-call chunk
+                   // then BST insertion chunks with dept starting at 2
+                   // (so we can skip them if not expanded), then a
+                   // chunk for returning to BST insertion call
+                   chunker.add('insert_Main',
+                        (vis, currentKey, r) => {
+                            const graph = vis.graph;
+                            if (r === null) {
+                                graph.isWeighted = false;
+                                graph.setPauseLayout(false);
+                                graph.setMoveRatio(1);
+                                graph.setSize(1.2);
+                                graph.setZoom(0.7);
+                                graph.setText('Tree is Empty');
+                            }
+                            if (graph.clearRectangles) graph.clearRectangles();
+                            clearTreePointerLabels(graph, true);
+                            clearTreeHighlights(graph);
+                            showTreeOperation(graph, 'insertion', currentKey);
+                            graph.setFunctionInsertText();
+                        },
+                        [key, root],
+                        0,
+                    );
+
+                   chunker.add('pre-insert-BST');
+    root = insertOrSearch(current, root, value, operationIndex, { operation: 'insert', mode: 'operations' }, 2);
+                   chunker.add('insert-BST-call');
+//-> SplayTree.splay(root, key, onEvent, null, 1, null);
+    //return root;
 }
+
 
                     // Splay tree insertion of (single) key (original
                     // Geeks for Geeks version)
                     const initialRootKey = root === null ? null : root.key;
                     const algorithmEvents = [];
                     const recordEvent = event => algorithmEvents.push(event);
+// root = SplayTree.splay(root, key, recordEvent, algorithmEvents, 1, recordEvent);
                     root = SplayTree.insert(
                         root,
                         key,
@@ -1713,7 +1761,7 @@ if (!g4gInsert) {
                             chunker, algorithmEvents,
                             'insert', key, initialRootKey, mode,
                         );
-                    }
+                     }
                     algorithmEvents
                         .filter(event => event.type === 'insertion')
                         .forEach(event => {
@@ -1750,10 +1798,12 @@ if (!g4gInsert) {
                         graph.root = snapshotRoot;
                         graph.rectangle_size();
 
-                        const rootColor = insertion.action === 'duplicate' ? colors.FOUND_N : colors.NEW_N;
+                        // const rootColor = insertion.action === 'duplicate' ? colors.FOUND_N : colors.NEW_N;
 
-                        graph.setNodeColor(snapshotRoot, rootColor);
-                        graph.setFunctionName(insertion.action === 'duplicate' ? getSplayInsertionMessage(insertion) : `Inserted: ${insertedKey}`);
+                        // graph.setNodeColor(snapshotRoot, rootColor);
+                        graph.setNodeColor(snapshotRoot, colors.NEW_N);
+                        // graph.setFunctionName(insertion.action === 'duplicate' ? getSplayInsertionMessage(insertion) : `Inserted: ${insertedKey}`);
+                        graph.setFunctionName(`Inserted: ${insertedKey}`);
                         graph.setText('');
                     }, [root.key, key, insertionEvent], 0);
                 });
@@ -1770,7 +1820,6 @@ if (!g4gInsert) {
 //                 `Main`,
 //                 (vis, elements, k) => {
 //                     // Set initial function information
-// console.log('First Main chunk');
 //                     showTreeOperation(vis.graph, 'insert', k);
 //                     vis.graph.setFunctionInsertText();
 //                     // initialise the tree with the first key with box
@@ -1801,7 +1850,6 @@ if (!g4gInsert) {
 //             // Insert the first key into the rectangle
 //             chunker.add('return n',
 //                 (vis, k) => {
-// console.log('At return n, adding node', k);
 //                     vis.graph.setPauseLayout(false);
 //                     vis.graph.addNode(k, k);
 //                     // vis.graph.layoutBST(root, true);
@@ -1885,7 +1933,6 @@ export function createTreeSearchController(isAVLp = false) {
         // nodes used for insert; visualiser and target used for search
         run(chunker, { visualiser, target }) {
 
-console.log('TreeSearchController.run', isAVLp);
             // get whole tree from the visualiser
             const flatTree = visualiser.graph.instance.getTree();
             let rootKey = visualiser.graph.instance.getRoot();
@@ -1904,7 +1951,7 @@ console.log('TreeSearchController.run', isAVLp);
                 vis.graph.setFunctionInsertText();
                 uncolor(vis.graph, r);
             }, [current, globalRoot], 1);
-            let r = insertOrSearch(chunker, globalRoot, target, 0, { operation: 'search' });
+            let r = insertOrSearch(chunker, globalRoot, target, 0, { operation: 'search' }, 2);
         }
     };
 }

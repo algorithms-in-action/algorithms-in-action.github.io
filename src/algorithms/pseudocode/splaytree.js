@@ -4,6 +4,7 @@ export default parse(`
 
     
 \\Note{  REAL specification of Splay tree insertion and search
+for matching brace check: {
 
 XXX best keep insertion and search in same "mode" and adapt data input
 so 4,5,6,?5,7 inserts 4,5,6 then searches for 5 then inserts 7, etc
@@ -21,26 +22,13 @@ possible
 \\Note{ Animation should be as consistent
 as possible with BST/AVL trees
 \\Note}
+
 \\Code{
 Main
-ST_Insert(t, k) // insert key k into tree t; return result \\B Main
+ST_Insert(t, k) // insert key k into tree t; return result \\B insert_Main
 \\In{
-  if t = Empty \\B insert-test-empty
-  \\In{
-    Return a single-node tree containing k \\B insert-return-empty
-  \\In}
-  Move the node closest to k to the root \\Ref insert_splay
-  if k > t.key \\B insert-test-right
-  \\In{
-    Insert k above and right of the root \\Ref insert_right
-  \\In}
-  else if k < t.key \\B insert-test-left
-  \\In{
-    Insert k above and left of the root \\Ref insert_left
-  \\In}
-  // else if k = t.key ignore insertion \\B insert-duplicate
-  \\Expl{ Duplicate keys are not supported and k is in t already.
-  \\Expl}
+  Insert k using normal BST algorithm \\Ref insert_BST
+  Move node k to the root \\Ref insert_splay
   return t \\B insert-return
 \\In}
 //==============================================================
@@ -88,7 +76,6 @@ splay(t, k) // Move node k to root of t \\B splay-enter
           k exists in the tree) up so it becomes the (new) left subtree.
         \\Expl}
         return rightRotate(t) // Move node k to root \\B LL-rot2
-        \\Expl}
     \\In}
     case Left-Right:// Left-Right path \\B left-right
     \\Expl{
@@ -115,7 +102,6 @@ splay(t, k) // Move node k to root of t \\B splay-enter
           k exists in the tree) up so it becomes the (new) right subtree.
         \\Expl}
         return leftRotate(t) // Move node k to root \\B RR-rot2
-        \\Expl}
     \\In}
     case Right-Left:// Right-Left path \\B right-left
     \\Expl{
@@ -218,6 +204,35 @@ ST_Delete(t, k) // delete key k from tree t; return result \\B Del
   \\Expl}
   return t \\B Del_return4
 \\In}
+//==== Standard BST insertion ==================================
+BST_Insert(t, k) // returns t with key k inserted \\B Main
+  \\In{
+    if t = Empty \\B if t = Empty
+    \\In{
+      return a single-node tree containing k \\B return n
+      \\Expl{ Both subtrees are Empty and its height is 1.
+              New memory will need to be allocated for it.
+              This is the base case of the recursion.
+      \\Expl}
+    \\In}
+    if k < t.key \\B if k < t.key
+    \\Expl{ The key in the root determines if we insert into the left or
+          right subtree.
+    \\Expl}
+    \\In{
+        insert k into the left subtree of t \\Ref recurseLeft
+    \\In}
+    else if k > t.key \\B else if k > root(t).key
+      \\Note{ XXX allow duplicate keys or not??? Avoid for now.
+      \\Note}
+      \\Expl{ Note: if k = t.key we ignore the insertion.
+      \\Expl}
+    \\In{
+        insert k into the right subtree of t \\Ref recurseRight
+    \\In}
+    return t \\B return t
+  \\In}
+  // Done \\B Done
 \\Code}
 
 \\Code{
@@ -249,14 +264,23 @@ t <- new node with k and subtrees l and r \\B insert-left-create
 \\Code}
 
 \\Code{
+insert_BST
+// (recursive coding used here) \\B pre-insert-BST
+\\Expl{
+Note the call depth shown starts at 2 because the ST_insert
+call is depth 1.
+\\Expl}
+t <- insert_BST(t, k) \\B insert-BST-call
+\\Code}
+
+\\Code{
 insert_splay
-// Call splay to move the node closest to k to the root \\B pre-insert-splay
+// Call splay to move k to the root \\B pre-insert-splay
 t <- splay(t, k) \\B insert-splay-call
 \\Expl{
-The splay operation does most of the work. It will update t so the root
-will be the node containing k, if such a node exists, otherwise it will
-be the node with the next highest or next lowest key. If t is empty it
-is just returned.
+Note that splay follows the same path down to k as insert_BST,
+duplicating some work (but simplifying the code).  See the ACKGROUND
+and MORE tabs.
 \\Expl}
 \\Code}
 
@@ -316,53 +340,27 @@ recursive call. If this subtree is not empty, node k will be its root.
 \\Expl}
 \\Code}
 
-
 \\Code{
-InitPQ
-        for i <- 1 to n    \\B 2                                           
-        \\In{
-            Cost[i] <- Infinity                                     
-            \\Expl{  The Cost of each node is initially set to Infinity to
-                    indicate we do not (yet) know how node i can be added
-                    to the spanning tree
-            \\Expl}
-            Parent[i] <- Null
-            \\Expl{  The array Parent will be used to track how nodes are 
-                    connected into the resulting spanning tree. Node s
-                    will be the root of the spanning tree and an edge (j,i)
-                    is added to the tree by setting Parent[i] to j.
-                    Eventually all nodes have a (non-Null) Parent,
-                    thus all nodes are in the spanning tree.
-            \\Expl}
-        \\In}
-        Cost[s] <- 0
-        Parent[s] <- s // the parent of the tree root s points to itself
+recurseLeft
+// *recursively* call insert with the left subtree \\B prepare for the left recursive call
+t.left <- BST_Insert(t.left, k) \\B recursiveCallLeft
+\\Expl{
+The (possibly empty) left subtree is replaced by the result of this recursive call.
+\\Expl}
 \\Code}
 
 \\Code{
-Update
-        for each (i,j) in E \\B 5
-        \\Expl{  Now that i gets included in the tree, we need to check the edge 
-                to each of its neighbours j.
-        \\Expl}
-        \\In{
-        if j is in PQ and weight(i,j) < Cost[j] \\B 6
-        \\Expl{  The inclusion of i may have brought i's neighbour j closer 
-            to the tree; if so, update the information we have about j.
-        \\Expl}
-        \\In{
-                Cost[j] <- weight(i,j) \\B 7                                 
-                \\Expl{  The new cost for j is its distance to i.
-                \\Expl}
-                Update(PQ, j, Cost[j]) \\B 8
-                \\Expl{  Rearrange PQ so the priority queue reflects j's new cost.
-                \\Expl}
-                Parent[j] <- i \\B 9                                          
-                \\Expl{  Record the fact that j's closest neighbour in the 
-                        spanning tree (so far) was i.
-                \\Expl}
-        \\In}
+recurseRight
+// *recursively* call insert with the right subtree \\B prepare for the right recursive call
+t.right <- BST_Insert(t.right, k) \\B recursiveCallRight
+\\Expl{
+The (possibly empty) right subtree is replaced by the result of this recursive call.
+\\Expl}
 \\Code}
+
+\\Note{  REAL specification of Splay tree insertion and search
+for matching brace check: }
+\\Note}
 
 
 

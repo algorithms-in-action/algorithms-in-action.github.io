@@ -44,7 +44,7 @@ export function insertTree(root, key, {
   avl = false,
   onEvent = null,
   helpers = defaultHelpers,
-} = {}) {
+} = {}, depth = 1) {
   validateKey(key);
   let globalRoot = root;
 
@@ -98,6 +98,7 @@ export function insertTree(root, key, {
   }
 
   function insert(current, parent, side, depth) {
+console.log('insert', current, parent, side, depth);
     emit('call-enter', depth, parent, { root: current });
     if (current === null) {
       const created = helpers.newNode(key);
@@ -152,7 +153,7 @@ export function insertTree(root, key, {
     return current;
   }
 
-  return insert(root, null, null, 1);
+  return insert(root, null, null, depth);
 }
 
 /**
@@ -160,7 +161,7 @@ export function insertTree(root, key, {
  * Returns the matching node or null. Event roots describe each original call's
  * subtree, while found describes the result propagated back to that caller.
  */
-export function searchTree(root, key, { onEvent = null } = {}) {
+export function searchTree(root, key, { onEvent = null } = {}, depth) {
   validateKey(key);
   const globalRootKey = root === null ? null : root.key;
 
@@ -179,6 +180,7 @@ export function searchTree(root, key, { onEvent = null } = {}) {
   }
 
   function search(current, parent, depth) {
+console.log('search depth', depth);
     emit('call-enter', depth, parent, { root: current });
     if (current === null || current.key === key) {
       const found = current !== null;
@@ -201,5 +203,5 @@ export function searchTree(root, key, { onEvent = null } = {}) {
     return result;
   }
 
-  return search(root, null, 1);
+  return search(root, null, depth);
 }
