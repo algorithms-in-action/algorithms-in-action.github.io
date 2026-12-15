@@ -180,7 +180,6 @@ export function searchTree(root, key, { onEvent = null } = {}, depth) {
   }
 
   function search(current, parent, depth) {
-console.log('search depth', depth);
     emit('call-enter', depth, parent, { root: current });
     if (current === null || current.key === key) {
       const found = current !== null;

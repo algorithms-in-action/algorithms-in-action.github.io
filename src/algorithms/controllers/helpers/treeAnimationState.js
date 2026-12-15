@@ -2,7 +2,7 @@ const states = new WeakMap();
 
 export function resetTreeAnimationState(graph) {
   const state = {
-    newNode: undefined,
+    newNode: undefined, // new insertion OR splayed node
     rotNodes: [],
     rotEdges: [],
     popAfterReturnFlag: false,

@@ -1,22 +1,21 @@
 /**
  * This file contains shared insertion code for both BST and AVL trees
- * and also recursive BST search!
+ * and also recursive BST search plus splay tree stuff (done rather
+ * differently)! Splay tree code produces a description of execution
+ * that is later transformed into chunks (and is a more more complex
+ * than needed, though overall thats a reasonable design). Could unify
+ * the designs more - it's a bit of a nightmare figuring out what
+ * happens where.  Splay code is kind of separate but there is some
+ * common code for animating rotations etc.
  *
- * May soon contain splay tree code - currently just hacked so we can
- * display splay tree pseudocode XXX FIX this. Best refactor code if
- * possible to avoid duplication of code (we want the animations to be
- * as similar as possible). Other cleaning up might be possible also -
- * some is getter rather complex. Might be best to refactor a bit and
- * have splay tree code in a separate file but use some common code.
- * Splay tree recursion goes two tree levels at a time but uses the
- * same rotation code and left-right/right-left cases are the same as
- * AVL trees.
- *
- * It uses a flag to determine it's AVL insertion or BST insertion.
+ * Code uses a flag to determine it's AVL insertion or BST insertion.
  * Also now used for recursive search to avoid duplicating the code
  * for visualising recursion; some naming may be misleading. NOTE that
  * naming of blocks and bookmarks in the three different files must be
  * consistent! (or four different files when we add Splay trees!)
+ * Actually, some bookmarks are prefixed with the mode now, to
+ * complicate things further - the pseudocode files are separate but
+ * then combined with some magic...
  * 
  * The insertion algorithm is implemented using the following steps:
  * 1. If the tree is empty, create new node as the root of the tree and
@@ -43,7 +42,7 @@ import { getRotationBookmarks, startRotationMovement, advanceRotationMovement, d
 import { clearTreeHighlights, highlightTreePath, centerRotatedRoot, lowerRotatedPivot, showTreeOperation, pushTreeDepthBox, trimTreeDepthBoxes, clearTreePointerLabels } from './helpers/treeOperationHelpers';
 
 // import { operationChunker } from './treeOperations';
-// XXX copied - should import
+// XXX copied - should import (should learn JS really...)
 function operationChunker(chunker, type) {
   return {
     add(bookmark, ...args) {
@@ -58,7 +57,7 @@ function operationChunker(chunker, type) {
 
 
 // Moving to new color scheme
-// XXX Currently code is a bit shit  due to previous use of older color
+// XXX Currently code is a bit shit due to previous use of older color
 // scheme interface - worth cleaning up
 import {BSTColors as colors} from './BSTColors';
 
@@ -105,18 +104,19 @@ function createAlgorithmNode(key, isAVL) {
 // To make changing to the new colour interface easier we have
 // reproduced a similar interface for the old code.
 // XXX best rename now.
-// We need some global variables to keep track of what things have been
-// coloured - Boo, hiss   XXX would be good to clean this up
+// We needed some global variables to keep track of what things have been
+// coloured - Boo, hiss   XXX would be good to clean this up (maybe its
+// not so bad now???)
 
 // n2 -> n1 is involved in rotation - colour nodes and edge
-// (leave newNode as is)
+// Leave newNode as is (newly inserted or splayed node)
 let graph_visit = (graph, n1, n2) => {
   const state = getTreeAnimationState(graph);
-  if (n1 !== state.newNode) {
+  if (n1 != state.newNode) {
     graph.setNodeColor(n1, colors.ROT_N);
     state.rotNodes.push(n1);
   }
-  if (n2 !== state.newNode) {
+  if (n2 != state.newNode) {
     graph.setNodeColor(n2, colors.ROT_N);
     state.rotNodes.push(n2);
   }
@@ -484,8 +484,6 @@ function addTreeAlgorithmEventChunks(chunker, event, currIndex, mode) {
             (vis, r, p) => {
                 getTreeAnimationState(vis.graph).popAfterReturnFlag = true;
                 vis.graph.setText('Key found');
-                // XXX want to highlight node here (also highlight
-                // inserted nodes); remove highlight at end of insert
             },
             [key, parentNode ? parentNode.key : null],
             depth
@@ -827,8 +825,11 @@ export function insertOrSearch(chunker, root, key, currIndex, { avl = false, ope
             vis.graph.setFunctionName(`Inserted: ${k}`);
             vis.graph.setFunctionInsertText();
         }
-        vis.graph.setNodeColor(k, undefined);
-        vis.graph.setNodeColor(r, undefined);
+        // XXX revisit resetting colours for all ops/algs
+        // For AVL/BSTRec there is an extra chunk for insert that resets
+        // things (nice); for Splay things are reset without extra chunk
+        // vis.graph.setNodeColor(r, undefined);
+        // vis.graph.setNodeColor(k, undefined);
         // vis.graph.layoutBST(currentRootKey, true);
         // vis.graph.setFunctionName(`Search: ${target}`);
         // vis.graph.setFunctionInsertText();
@@ -1023,7 +1024,9 @@ export function addSplayRotationChunk(
                     rotation.direction === 'right' ? 't6' : 't2',
                 );
             }
-            graph.setNodeColor(rotation.pivotKey, colors.ROT_N);
+            const state = getTreeAnimationState(graph);
+            if (rotation.pivotKey != state.newNode)
+                graph.setNodeColor(rotation.pivotKey, colors.ROT_N);
             // graph.setFunctionName(rotationName);
             // if (graph.setFunctionInsertText) {
                 // graph.setText(`Path ${caseLabel}`);
@@ -1044,7 +1047,9 @@ export function addSplayRotationChunk(
                     rotation.direction === 'right' ? 't2' : 't6',
                 );
             }
-            graph.setNodeColor(rotation.newRootKey, colors.ROT_N);
+            const state = getTreeAnimationState(graph);
+            if (rotation.newRootKey != state.newNode)
+                graph.setNodeColor(rotation.newRootKey, colors.ROT_N);
             graph.setEdgeColor(
                 rotation.pivotKey,
                 rotation.newRootKey,
@@ -1144,46 +1149,46 @@ export function addSplayRotationChunk(
     }, [renderedRootKey, deletionPhase], event.depth);
 }
 
+// XXX doesn't seem to be called from anywhere???
 // Register all primitive rotations for one Splay operation. A Zig-Zig or
 // Zig-Zag case selects its case once, then reuses two left/right primitives.
 // The rendered global root is advanced after each root-level rotation.
-// XXX doesn't seem to be called from anywhere???
-export function addSplayRotationChunks(
-    chunker,
-    events,
-    operationType = 'insert',
-    initialRenderedRootKey = null,
-) {
-    const rotationEvents = events.filter(event => event.type === 'rotation');
-    const rotationsByDepth = countSplayRotationsByDepth(rotationEvents);
-    const shownCaseDepths = new Set();
-    let renderedRootKey = initialRenderedRootKey;
-
-    rotationEvents.forEach(event => {
-        if (event.parentKey === null) {
-            renderedRootKey = event.newRootKey;
-        }
-
-        const includeCaseStep = !shownCaseDepths.has(event.depth);
-        shownCaseDepths.add(event.depth);
-        addSplayRotationChunk(
-            chunker,
-            event,
-            operationType,
-            rotationsByDepth[event.depth],
-            renderedRootKey,
-            includeCaseStep,
-        );
-    });
-
-    return renderedRootKey;
-}
+// export function addSplayRotationChunks(
+//     chunker,
+//     events,
+//     operationType = 'insert',
+//     initialRenderedRootKey = null,
+// ) {
+//     const rotationEvents = events.filter(event => event.type === 'rotation');
+//     const rotationsByDepth = countSplayRotationsByDepth(rotationEvents);
+//     const shownCaseDepths = new Set();
+//     let renderedRootKey = initialRenderedRootKey;
+// 
+//     rotationEvents.forEach(event => {
+//         if (event.parentKey === null) {
+//             renderedRootKey = event.newRootKey;
+//         }
+// 
+//         const includeCaseStep = !shownCaseDepths.has(event.depth);
+//         shownCaseDepths.add(event.depth);
+//         addSplayRotationChunk(
+//             chunker,
+//             event,
+//             operationType,
+//             rotationsByDepth[event.depth],
+//             renderedRootKey,
+//             includeCaseStep,
+//         );
+//     });
+// 
+//     return renderedRootKey;
+// }
 
 // Register each call in execution order: caller preparation, callee body,
 // then the caller's assignment. Collapsed blocks use these levels to skip
 // the entire call, even though the Splay function itself is in Main.
 function addSplayCallChunks(
-    chunker, events, operationType, key, initialRootKey, mode, deletionPhase = 1,
+    chunker, events, operationType, key, initialRootKey, mode, deletionPhase = 1, splayedNode = null,
 ) {
     const callEntries = events.filter(event => event.type === 'call-enter');
     const callFrames = getSplayRecursionFrames(callEntries);
@@ -1209,7 +1214,7 @@ function addSplayCallChunks(
         }, [depth, frame, key], depth);
     }
 
-    function visitCall(index) {
+    function visitCall(index, splayedNode) {
         const frame = callFrames[index];
         const { depth, splayCase } = frame;
         const recursionBlocks = callFrames.slice(0, index + 1)
@@ -1230,10 +1235,11 @@ function addSplayCallChunks(
         const path = callEntries[index].pathKeys;
         // Highlight only this call's first two edges, together in one step.
         // Keep call entry and depth-box creation at splay-enter above.
-        chunker.add('switchPath', (vis, pathNodes, target) => {
+        chunker.add('switchPath', (vis, pathNodes, target, currentCase, count) => {
             const graph = vis.graph;
             graph.setText(
-                `Path ${getSplayCaseLabel(frame.splayCase, rotationCount)}`,
+                // `Path ${getSplayCaseLabel(frame.splayCase, rotationCount)}`,
+                `Path ${getSplayCaseLabel(currentCase, count)}`
             );
             clearTreeHighlights(graph);
             showTreeOperation(graph, operationType, target);
@@ -1241,35 +1247,46 @@ function addSplayCallChunks(
                 node: colors.PATH_N,
                 edge: colors.PATH_E,
             });
-        }, [path, key], depth);
-        chunker.add(getSplayCaseBookmark(splayCase), (vis, currentCase, count) => {
-            vis.graph.setText(`Path ${getSplayCaseLabel(currentCase, count)}`);
-        }, [splayCase, rotationCount], depth);
+        }, [path, key, splayCase, rotationCount], depth);
+        chunker.add(getSplayCaseBookmark(splayCase), (vis, currentCase, k, s) => {
+            if (currentCase.at(-1) == 'E') {
+                const graph = vis.graph;
+                getTreeAnimationState(vis.graph).newNode = s;
+                if (s === k) {
+                    graph.setNodeColor(s, colors.FOUND_N);
+                } else
+                    graph.setNodeColor(s, colors.SPLAY_N);
+                graph.setText(`Node ${s} will be splayed to the root`);
+            }
+        }, [splayCase, key, splayedNode], depth);
 
         if (index + 1 < callFrames.length) {
             const [prepare, returned] = recursiveCalls[splayCase];
             chunker.add(prepare, () => {}, [], depth);
-            visitCall(index + 1);
+            visitCall(index + 1, splayedNode);
             resumeCaller(returned, depth, frame);
         }
 
-        if (splayCase === 'E') chunker.add('E-return', () => {}, [], depth);
+        if (splayCase === 'E')
+            chunker.add('E-return', (vis) => { }, [], depth);
         rotationEvents.filter(event => event.depth === depth).forEach(event => {
             if (event.parentKey === null) renderedRootKey = event.newRootKey;
             addSplayRotationChunk(
                 chunker, event, operationType, rotationCount, renderedRootKey, false, mode, deletionPhase,
             );
         });
+        // XXX revisit resetting colours for all ops/algs
+        // - maybe add it here and remove from previous chunk
         chunker.add('DoneSplay', () => {}, [], depth);
     }
 
     const deleteBookmark = `Del_splay${deletionPhase}`;
     chunker.add(operationType === 'delete' ? deleteBookmark : `pre-${operationType}-splay`, () => {}, [], 0);
-    visitCall(0);
+    visitCall(0, splayedNode);
     resumeCaller(operationType === 'delete' ? deleteBookmark : `${operationType}-splay-call`, 0);
 }
 
-function addSplayDeletionChunks(chunker, root, key, mode) {
+function addSplayDeletionChunks(chunker, root, key, mode, splayedNode=null) {
     const initialRootKey = root === null ? null : root.key;
     const events = [];
     const recordEvent = event => events.push(event);
@@ -1278,8 +1295,11 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
     const { action, rootKey, rightSubtreeKey } = events[firstBranch];
     const addLabel = (bookmark, label) => {
         chunker.add(bookmark, (vis, text) => {
+            getTreeAnimationState(vis.graph).newNode = null;
+            clearTreeHighlights(vis.graph);
             vis.graph.setFunctionName(text);
             vis.graph.setFunctionInsertText();
+// XXX remove highlights
         }, [label], 0);
     };
 
@@ -1289,10 +1309,10 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
         return result;
     }
 
-    addSplayCallChunks(chunker, events.slice(0, firstBranch), 'delete', key, initialRootKey, mode);
+    addSplayCallChunks(chunker, events.slice(0, firstBranch), 'delete',
+key, initialRootKey, mode, 1, rootKey);
     chunker.add('Del_not_found', (vis, accessedKey, searchedKey) => {
         const graph = vis.graph;
-        clearTreeHighlights(graph);
         graph.setNodeColor(accessedKey, colors.NOT_EQ_N || colors.PATH_N);
         graph.setPauseLayout(false);
         graph.layoutBST(accessedKey, true);
@@ -1306,7 +1326,7 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
         chunker.add('Del_left_empty', (vis, deletedKey) => {
             clearTreeHighlights(vis.graph);
             vis.graph.setNodeColor(deletedKey, colors.ROT_N);
-            vis.graph.setFunctionName('Left subtree is empty, promote right child');
+            // vis.graph.setText('Left subtree is empty, promote right child');
         }, [key], 0);
         chunker.add('Del_return3', (vis, deletedKey, promotedKey) => {
             const graph = vis.graph;
@@ -1325,6 +1345,7 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
 
     const secondCallEvents = events.slice(firstBranch + 1, -1);
     const leftRootKey = secondCallEvents.find(event => event.type === 'call-enter').rootKey;
+    const leftMaxKey = secondCallEvents.find(event => event.type === 'call-return').rootKey;
     chunker.add('Del_init_temp', (vis, deletedKey, leftKey, rightKey) => {
         const graph = vis.graph;
         graph.setPauseLayout(true);
@@ -1333,8 +1354,6 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
         if (rightKey !== null) {
             graph.removeEdge(deletedKey, rightKey);
             graph.setPauseLayout(false);
-            // XXX would be nice to move rightKey subtree to the right
-            // here (or in next chunk)
             graph.updateTID(deletedKey, 't');
             graph.updateTID(rightKey, 'R');
         } else {
@@ -1354,7 +1373,7 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
         // graph.setPauseLayout(false);
         // graph.layoutBST(leftKey, true);
     }, [key, leftRootKey, rightSubtreeKey], 0);
-    addSplayCallChunks(chunker, secondCallEvents, 'delete', key, leftRootKey, mode, 2);
+    addSplayCallChunks(chunker, secondCallEvents, 'delete', key, 99999, mode, 2, leftMaxKey);
 
     chunker.add('Del_use_temp', (vis, newRootKey, rightKey) => {
         const graph = vis.graph;
@@ -1389,6 +1408,7 @@ function addSplayDeletionChunks(chunker, root, key, mode) {
         graph.layoutBST(newRootKey, true);
         graph.setFunctionName(`Deleted: ${deletedKey}`);
         graph.setText('');
+        graph.setNodeColor(newRootKey, undefined);
     }, [result.key, key, rightSubtreeKey], 0);
     return result;
 }
@@ -1553,10 +1573,10 @@ function addSplaySearchSnapshotChunk(chunker, root, target) {
             graph.setPauseLayout(false);
             graph.root = snapshotRoot;
             graph.rectangle_size();
-            graph.setNodeColor(
-                searchedKey,
-                isFound ? colors.FOUND_N : colors.PATH_N,
-            );
+            // graph.setNodeColor(
+                // searchedKey,
+                // isFound ? colors.FOUND_N : colors.PATH_N,
+            // );
             graph.setFunctionName(
                 isFound ? `Found: ${searchedKey}` : `Not found: ${searchedKey}`,
             );
@@ -1608,6 +1628,7 @@ export function createTreeInsertionController(isAVLp = false) {
             mode = 'operations',
             initialRoot = null,
         }) {
+            let splayedNode = null; // = target splayed if it exists
             const operationList = isSplayController
                 ? (
                     Array.isArray(operations)
@@ -1672,6 +1693,7 @@ export function createTreeInsertionController(isAVLp = false) {
                                 graph.setZoom(0.7);
                             }
                             if (graph.clearRectangles) graph.clearRectangles();
+                            getTreeAnimationState(vis.graph).newNode = null;
                             clearTreePointerLabels(graph, true);
                             clearTreeHighlights(graph);
                             showTreeOperation(graph, operationType, currentKey);
@@ -1696,9 +1718,26 @@ export function createTreeInsertionController(isAVLp = false) {
                             recordEvent,
                             recordEvent,
                         );
+                        if (initialRootKey !== null) {
+                            splayedNode = root.key;
+                            chunker.add('pre-search-splay', (vis, r, target, s) => {
+                                const graph = vis.graph;
+                                const state = getTreeAnimationState(graph);
+                                const nodeIDs = graph.nodes.map(n => n.id);
+                                // remove any root colour from previous
+                                // be done previously?
+                                // graph.setNodeColor(r, undefined);
+                                // highlight node we will splay
+                                // state.newNode = s;
+                                // if (s === target) {
+                                    // graph.setNodeColor(s, colors.FOUND_N);
+                                // } else
+                                    // graph.setNodeColor(s, colors.SPLAY_N);
+                            }, [initialRootKey, key, splayedNode], 1);
+                        }
                         addSplayCallChunks(
                             chunker, algorithmEvents,
-                            'search', key, initialRootKey, mode,
+                            'search', key, initialRootKey, mode, 1, splayedNode
                         );
                         addSplaySearchSnapshotChunk(chunker, root, key);
                         return;
@@ -1743,6 +1782,9 @@ if (!g4gInsert) {
 }
 
 
+                    // XXX clean this up - we generate extra crap then
+                    // ignore it.  If we simply return something breaks
+                    // so this was the easy solution...
                     // Splay tree insertion of (single) key (original
                     // Geeks for Geeks version)
                     const initialRootKey = root === null ? null : root.key;
@@ -1755,11 +1797,12 @@ if (!g4gInsert) {
                         recordEvent,
                         recordEvent,
                     );
+                    splayedNode = root.key;
                     // An empty-tree insertion returns before calling Splay.
                     if (algorithmEvents.some(event => event.type === 'call-enter')) {
                         addSplayCallChunks(
                             chunker, algorithmEvents,
-                            'insert', key, initialRootKey, mode,
+                            'insert', key, initialRootKey, mode, 1, splayedNode
                         );
                      }
                     algorithmEvents
@@ -1805,6 +1848,7 @@ if (!g4gInsert) {
                         // graph.setFunctionName(insertion.action === 'duplicate' ? getSplayInsertionMessage(insertion) : `Inserted: ${insertedKey}`);
                         graph.setFunctionName(`Inserted: ${insertedKey}`);
                         graph.setText('');
+                        vis.graph.setNodeColor(insertedKey, undefined);
                     }, [root.key, key, insertionEvent], 0);
                 });
 

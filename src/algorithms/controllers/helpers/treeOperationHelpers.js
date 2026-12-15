@@ -1,3 +1,5 @@
+import { getTreeAnimationState } from './treeAnimationState';
+
 export function calculateRotationStep(originalPos, step) {
     const { rX, rY, cX, cY } = originalPos;
 
@@ -36,9 +38,12 @@ export function calculateRotationStep(originalPos, step) {
     return pos;
 }
 
+// reset node + edge colours *except* newNode
 export function clearTreeHighlights(graph) {
+    const state = getTreeAnimationState(graph);
     graph.nodes.forEach(({ id }) => {
-        graph.setNodeColor(id, undefined);
+        if (id !== state.newNode)
+            graph.setNodeColor(id, undefined);
     });
 
     graph.edges.forEach(({ source, target }) => {
@@ -47,8 +52,10 @@ export function clearTreeHighlights(graph) {
 }
 
 export function highlightTreePath(graph, nodeKeys, colours) {
+    const state = getTreeAnimationState(graph);
     nodeKeys.forEach((nodeKey, index) => {
-        graph.setNodeColor(nodeKey, colours.node);
+        if (nodeKey !== state.newNode)
+            graph.setNodeColor(nodeKey, colours.node);
 
         if (index > 0) {
             graph.setEdgeColor(
@@ -95,7 +102,9 @@ export function showTreeOperation(graph, operation, key) {
 }
 
 export function pushTreeDepthBox(graph, nodeKeys, depth, resize = false) {
-    graph.pushRectStack(nodeKeys, `Depth ${depth}`);
+    // graph.pushRectStack(nodeKeys, `Depth ${depth}`);
+    // Skip Depth labels:
+    graph.pushRectStack(nodeKeys, '');
 
     if (resize) {
         graph.rectangle_size();
@@ -104,7 +113,8 @@ export function pushTreeDepthBox(graph, nodeKeys, depth, resize = false) {
 
 export function trimTreeDepthBoxes(graph, depth) {
     // Note: top level splay call is depth 2
-    while (graph.rectangles && graph.rectangles.length && graph.rectangles.length > depth-1) {
+    while (graph.rectangles && graph.rectangles.length
+           && graph.rectangles.length > depth-1) {
         graph.popRectStack();
     }
 }

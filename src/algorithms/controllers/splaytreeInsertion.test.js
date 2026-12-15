@@ -9,7 +9,6 @@ import { initGlobalAlgotithmGetter } from './transitiveClosureCollapseChunkPlugi
 import { GlobalActions } from '../../context/actions';
 import splayPseudocode from '../pseudocode/splaytree';
 import {
-  addSplayRotationChunks,
   getSplayRecursionFrames,
 } from './InsertionSharedCode';
 
@@ -695,12 +694,6 @@ describe('SplayTreeInsertion controller', () => {
       const graph = visualisers.graph.instance;
 
       renderTree(graph, initialRoot);
-      addSplayRotationChunks(
-        createChunker(chunks),
-        algorithmEvents,
-        'search',
-        initialRoot.key,
-      );
 
       expect(rotationEvents).toHaveLength(2);
       expect(rotationEvents.every(

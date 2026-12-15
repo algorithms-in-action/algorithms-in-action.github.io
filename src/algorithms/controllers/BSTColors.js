@@ -12,14 +12,15 @@ export const BSTColors = {
     PATH_N: "var(--peach)", // path node (BST)
     PATH_E: "var(--peach)", // path edges (BST)
     NEW_N: "var(--leaf)", // newly inserted node
-    ROT_E: "var(--apple)", // rotated edge (AVL)
-    ROT_N: "var(--apple)", // rotated nodes (AVL)
+    ROT_E: "var(--sky)", // rotated edge (AVL)
+    ROT_N: "var(--sky)", // rotated nodes (AVL)
     // Search stuff
     SPATH_N: "var(--peach)", // best = insert version
     SPATH_E: "var(--peach)", // best = insert version
     FOUND_N: "var(--leaf)",
     FOUND_E: "var(--leaf)",
     NOT_EQ_N: "var(--apple)",
+    SPLAY_N: "var(--apple)",
     // Deletion stuff
     DEL_N: "var(--stone)", // essentially deleted
 }

@@ -353,7 +353,7 @@ console.log('splayedRoot', splayedRoot, root, key);
       return root;
     }
 
-    const splayedRoot = SplayTree.splay(root, key, onEvent, null, 1, onCall);
+    const splayedRoot = SplayTree.splay(root, key, onEvent, null, 2, onCall);
 
     if (splayedRoot.key !== key) {
       SplayTree.reportDeletion(onEvent, 'not-found', key, splayedRoot.key);
@@ -368,7 +368,7 @@ console.log('splayedRoot', splayedRoot, root, key);
     SplayTree.reportDeletion(onEvent, 'detach-right', key, splayedRoot.key,
       { rightSubtreeKey: rightSubtree ? rightSubtree.key : null});
 
-    const newRoot = SplayTree.splay(splayedRoot.left, key, onEvent, null, 1, onCall);
+    const newRoot = SplayTree.splay(splayedRoot.left, key, onEvent, null, 2, onCall);
     newRoot.right = rightSubtree;
 
     SplayTree.reportDeletion(onEvent, 'reattach-right', key, newRoot.key,

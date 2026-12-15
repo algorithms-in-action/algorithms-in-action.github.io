@@ -91,7 +91,12 @@ console.log('TreeOperationsController', avl, recursive, operations, nodes);
           graph.setFunctionInsertText();
           graph.setFunctionName(operation === 'search'
             ? `${existed ? 'Found' : 'Not found'}: ${key}`
-            : `${existed ? 'Already exists' : 'Inserted'}: ${key}`);
+            : `${existed ? 'Already exists' : 'inserted'}: ${key}`);
+          if (operation === 'insert') {
+            // XXX revisit resetting colours for all ops/algs
+            vis.graph.setNodeColor(key, undefined);
+            vis.graph.setNodeColor(rootKey, undefined);
+          }
         }, [root ? root.key : null, type, value, found]);
       });
       return root;
