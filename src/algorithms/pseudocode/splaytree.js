@@ -49,9 +49,8 @@ splay(t, k) // Move node k to root of t \\B splay-enter
 // Note: "node k" means the node closest to k
 \\Expl{ Returns a tree with the same nodes as t, rearranged.
   The root will be the node containing key k
-  (if such a node exists), otherwise the node with the next larger key
-  (if such a node exists), otherwise the node with the next smaller key
-  (if any node exists). The node is found by searching down the tree in
+  (if such a node exists), otherwise it is the last node encountered in
+  the search for k.  The node is found by searching down the tree in
   the normal BST fashion and moved to the root by a sequence of
   "rotation" operations that make local changes to the tree structure.
   This coding is recursive (see Background - click at the top of the right
@@ -171,8 +170,8 @@ for diagrams etc explaining rotations.
 //==== Deletion ================================================
 ST_Delete(t, k) // delete key k from tree t; return result \\B Del
 \\Expl{ If k doesn't appear in t, no elements are removed, but the tree
-    returned will be a rearranged version of t (with the key next higher or
-    lower than k splayed to the root).
+    returned will be a rearranged version of t (with the key "closest
+    to" k splayed to the root).
 \\Expl}
 \\In{
   if t = Empty \\B Del_t_Empty
@@ -266,10 +265,10 @@ t <- new node with k and subtrees l and r \\B insert-left-create
 \\Code{
 insert_BST
 // (recursive coding used here) \\B pre-insert-BST
-\\Expl{
+\\Note{
 Note the call depth shown starts at 2 because the ST_insert
 call is depth 1.
-\\Expl}
+\\Note}
 t <- insert_BST(t, k) \\B insert-BST-call
 \\Code}
 
@@ -279,8 +278,8 @@ insert_splay
 t <- splay(t, k) \\B insert-splay-call
 \\Expl{
 Note that splay follows the same path down to k as insert_BST,
-duplicating some work (but simplifying the code).  See the ACKGROUND
-and MORE tabs.
+duplicating some work (but simplifying the code).  See the Background
+and More tabs - click at the top of the right panel.
 \\Expl}
 \\Code}
 

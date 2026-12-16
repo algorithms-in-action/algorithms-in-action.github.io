@@ -4,11 +4,6 @@
 // Code structure was rubbish. Still is, as are variable names - doesn't
 // bear much resemblance to pseudocode plus tree data structure is a bit
 // rubbish.
-// XXX new color stuff doesn't color arrow heads? Also hard to see black
-// numbers on some node colors so we choose lighter colors here for now
-// XXX Best make search look more similar + check pseudocode etc
-// XXX added c, labels; p highlighted - OK?
-// XXX best highlight whole path, add p label
 
 /* eslint-disable no-plusplus */
 import GraphTracer from '../../components/DataStructures/Graph/GraphTracer';
@@ -46,7 +41,6 @@ export default {
     const tree = initialTree || {};
     const hasRoot = initialRoot !== undefined && initialRoot !== null;
     const root = hasRoot ? initialRoot : nodes[0];
-console.log('run BST insert', nodes);
     if (!hasRoot) {
       tree[root] = {};
       chunker.add(1, vis => {
@@ -82,7 +76,6 @@ console.log('run BST insert', nodes);
 */
           vis.graph.setFunctionName("Insert:");
           vis.graph.setFunctionInsertText(` ${k} `);
-console.log('BST insert', index, visited, rr, k);
         },
         [i, visitedList, root, element],
       );
@@ -105,8 +98,6 @@ console.log('BST insert', index, visited, rr, k);
             if (p !== null && p !== undefined)
               vis.graph.updateUpperLabel(p, '');
             vis.graph.updateUpperLabel(c, 'p,c');
-            // if (p !== null)
-              // vis.graph.setNodeColor(p, undefined); // XXX
           },
           [parent, prev]
         );

@@ -1,11 +1,10 @@
 // Splay tree implementation
-// (XXX should add deletion?)
 // Needs extra augmentation to make it into an AIA controller for
 // animation (best merge AVL tree controller with this code as we want
 // animations to be similar)
 
-// The code is contributed by Nidhi goel to Geeks for Geeks
-// Modified by Lee Naish
+// Original splay tree code contributed by Nidhi goel to Geeks for Geeks
+// Modified by Lee Naish++
 
 // Javascript code addition 
 
@@ -290,7 +289,6 @@ class SplayTree {
 
     const observer = onCall ? call => onCall({ ...call, operation: 'insert' }) : null;
     const splayedRoot = SplayTree.splay(root, key, onEvent, null, 2, observer);
-console.log('splayedRoot', splayedRoot, root, key);
 // new version - just splayed tree (key already inserted)
 //if (splayedRoot) return splayedRoot;
 

@@ -71,8 +71,8 @@ AIA). The rotation operations are described below.  Recursion proceeds
 down the tree two levels at a time (unless only going down one level
 is possible).  Splay is called with a key, and if the key exists in
 the tree the node containing the key will end up at the root. If the
-key is not in the tree, the node with the next larger (or next smaller)
-key will end up at the root.
+key is not in the tree, the last node encountered in the search
+will end up at the root.
 
 ### Search
 

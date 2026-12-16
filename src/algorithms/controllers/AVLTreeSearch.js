@@ -3,9 +3,6 @@
  * alongside the visualisation code.
  * NOTE: THIS CODE ALSO USED FOR BST SEARCH
  *
- * XXX needs a bunch more fixes. Best ignore height and balance, highlight
- * nodes at the right points (done), improve display of t if possible,...
- *
  * The AVL Tree Search algorithm is used to find a node.
  * 
  * The search algorithm is based on the tree created by the insertion algorithm. 

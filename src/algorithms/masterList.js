@@ -1,9 +1,8 @@
-// XXX TODO: keywords from binarySearchTree onwards, maybe add more
-// earlier also, eg recursive
+// XXX TODO: add (more) keywords, eg recursive, priority, queue, stack
 
 /*
  Use node AddNewAlgorithm.js to have the entry, files and export lines
- created for you.
+ created for you (parameter file still needs manual edit).
 
  Map from algorithm ID -> metadata used across the app.
 
@@ -13,7 +12,7 @@
     name: 'Insertion Sort',
     category: 'Sort',
     noDeploy: true,
-    keywords: ['N^2'],
+    keywords: ['O(N^2)'],
     explanationKey: 'isort',
     paramKey: 'isort',
     instructionsKey: 'isort',
@@ -28,7 +27,7 @@
     http://localhost:<port>/?alg=<key> (alg=isort)
     (optional; defaults to false if not specified)
   - keywords: used by the main menu search (case-insensitive).
-    (optional; defaults to [])
+    (optional, defaults to [], name is used in search also)
 
   - explanationKey: MUST equal a named export from
     src/algorithms/explanations/index.js.
@@ -200,7 +199,7 @@ const algorithmMetadata = {
   msort_list_td: {
     name: 'Merge Sort (top down, for lists)',
     category: 'Sort',
-    keywords: ['O(NlogN)', 'stable', 'top down'],
+    keywords: ['O(NlogN)', 'stable', "linked", 'top down'],
     noDeploy: false,
     explanationKey: 'msort_list_td',
     paramKey: 'msort_list_td',
@@ -283,6 +282,37 @@ const algorithmMetadata = {
     },
   },
 
+"splaytree": {
+    "name": "Splay Tree",
+    "category": "Insert/Search",
+    "noDeploy": false,
+    "keywords": [
+      "BST",
+      "binary",
+      "search",
+      "tree",
+      "self-adjusting",
+      "adaptive",
+      "rotation",
+      "amortised",
+      "delete"
+    ],
+    "controller": {
+      "operations": "splaytreeInsertion",
+      "insertion": "splaytreeInsertion",
+      "search": "splaytreeSearch"
+    },
+    "pseudocode": {
+      "operations": "splaytree",
+      "insertion": "splaytreeInsertion",
+      "search": "splaytreeSearch"
+    },
+    "paramKey": "splaytree",
+    "explanationKey": "splaytree",
+    "extraInfoKey": "splaytree",
+    "instructionsKey": "splaytree"
+  },
+
   TTFTree: {
     name: '2-3-4 Tree',
     category: 'Insert/Search',
@@ -290,6 +320,7 @@ const algorithmMetadata = {
     paramKey: 'TTFTreeParam',
     instructionsKey: 'TTFInstruction',
     extraInfoKey: 'TTFInfo',
+    keywords: ["multi-way", "binary", "split", "balanced"],
     pseudocode: {
       insertion: 'TTFTreeInsertion',
       search: 'TTFTreeSearch',
@@ -300,6 +331,45 @@ const algorithmMetadata = {
     },
   },
 
+  "dst": {
+    "name": "Digital Search Tree (prototype)",
+    "category": "Insert/Search",
+    "noDeploy": false,
+    "keywords": [
+      "radix",
+      "binary",
+      "bit"
+    ],
+    "controller": {
+      "operations": "dstInsertion",
+      "insertion": "dstInsertion",
+      "search": "dstSearch"
+    },
+    "pseudocode": {
+      "operations": "dst",
+      "insertion": "dstInsertion",
+      "search": "dstSearch"
+    },
+    "paramKey": "dst",
+    "explanationKey": "dst",
+    "extraInfoKey": "dst",
+    "instructionsKey": "dst"
+  },
+
+  "trie": {
+    "name": "Radix Search Trie (prototype)",
+    "category": "Insert/Search",
+    "noDeploy": false,
+    "keywords": ["radix", "RST", "binary", "base 4", "quaternary",
+         "multi-way", "tree", "decimal", "trie", "string"],
+    "controller": { "operations": "trie", "insertion": "trie" },
+    "pseudocode": { "operations": "trie", "insertion": "trie" },
+    "paramKey": "trie",
+    "explanationKey": "trie",
+    "extraInfoKey": "trie",
+    "instructionsKey": "trie"
+  },
+
   HashingLP: {
     name: 'Hashing (Linear Probing)',
     category: 'Insert/Search',
@@ -307,6 +377,8 @@ const algorithmMetadata = {
     paramKey: 'HashingLPParam',
     instructionsKey: 'HashingLPDHInstruction',
     extraInfoKey: 'HashingInfo',
+    keywords: ["array", "table", "random", "prime", "expand", "map",
+         "delete"],
     pseudocode: {
       insertion: 'linearProbing',
       search: 'linearSearch',
@@ -324,6 +396,8 @@ const algorithmMetadata = {
     paramKey: 'HashingDHParam',
     instructionsKey: 'HashingLPDHInstruction',
     extraInfoKey: 'HashingInfo',
+    keywords: ["array", "table", "random", "prime", "expand", "map",
+         "delete"],
     pseudocode: {
       insertion: 'doubleHashing',
       search: 'doubleSearch',
@@ -341,6 +415,8 @@ const algorithmMetadata = {
     paramKey: 'HashingCHParam',
     instructionsKey: 'HashingCHInstruction',
     extraInfoKey: 'HashingInfo',
+    keywords: ["array", "table", "linked", "list", "random", "prime", "map",
+         "delete"],
     pseudocode: {
       insertion: 'chaining',
       search: 'chainingSearch',
@@ -438,6 +514,7 @@ const algorithmMetadata = {
     paramKey: 'KruskalParam',
     instructionsKey: 'KruskalInstruction',
     extraInfoKey: 'KruskalInfo',
+    keywords: ['union', 'find'],
     pseudocode: { find: 'kruskal' },
     controller: { find: 'kruskal' },
   },
@@ -449,6 +526,7 @@ const algorithmMetadata = {
     paramKey: 'TCParam',
     instructionsKey: 'TCInstruction',
     extraInfoKey: 'TCInfo',
+    keywords: ['matrix'],
     pseudocode: { tc: 'transitiveClosure' },
     controller: { tc: 'transitiveClosure' },
   },
@@ -586,71 +664,6 @@ const algorithmMetadata = {
     "instructionsKey": "floydwarsh"
   },
 
-"splaytree": {
-    "name": "Splay Tree (prototype)",
-    "category": "Insert/Search",
-    "noDeploy": false,
-    "keywords": [
-      "BST",
-      "binary",
-      "search",
-      "tree",
-      "self-adjusting",
-      "rotation",
-      "amortised"
-    ],
-    "controller": {
-      "operations": "splaytreeInsertion",
-      "insertion": "splaytreeInsertion",
-      "search": "splaytreeSearch"
-    },
-    "pseudocode": {
-      "operations": "splaytree",
-      "insertion": "splaytreeInsertion",
-      "search": "splaytreeSearch"
-    },
-    "paramKey": "splaytree",
-    "explanationKey": "splaytree",
-    "extraInfoKey": "splaytree",
-    "instructionsKey": "splaytree"
-  },
-
-  "trie": {
-    "name": "Radix Search Trie (prototype)",
-    "category": "Insert/Search",
-    "noDeploy": false,
-    "keywords": ["radix", "RST", "binary", "base 4", "quaternary", "decimal", "trie"],
-    "controller": { "operations": "trie", "insertion": "trie" },
-    "pseudocode": { "operations": "trie", "insertion": "trie" },
-    "paramKey": "trie",
-    "explanationKey": "trie",
-    "extraInfoKey": "trie",
-    "instructionsKey": "trie"
-  },
-	"dst": {
-    "name": "Digital Search Tree (prototype)",
-    "category": "Insert/Search",
-    "noDeploy": false,
-    "keywords": [
-      "radix",
-      "binary",
-      "bit"
-    ],
-    "controller": {
-      "operations": "dstInsertion",
-      "insertion": "dstInsertion",
-      "search": "dstSearch"
-    },
-    "pseudocode": {
-      "operations": "dst",
-      "insertion": "dstInsertion",
-      "search": "dstSearch"
-    },
-    "paramKey": "dst",
-    "explanationKey": "dst",
-    "extraInfoKey": "dst",
-    "instructionsKey": "dst"
-  },
 
 	"msort_list_bup": {
     "name": "Merge Sort (bottom up, for lists)",
@@ -658,7 +671,7 @@ const algorithmMetadata = {
     "noDeploy": false,
     "keywords": [
       "sort",
-      "list",
+      "linked", "list",
       "merge",
       "stable"
     ],

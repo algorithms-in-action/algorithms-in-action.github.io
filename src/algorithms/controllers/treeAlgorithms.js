@@ -98,7 +98,6 @@ export function insertTree(root, key, {
   }
 
   function insert(current, parent, side, depth) {
-console.log('insert', current, parent, side, depth);
     emit('call-enter', depth, parent, { root: current });
     if (current === null) {
       const created = helpers.newNode(key);
