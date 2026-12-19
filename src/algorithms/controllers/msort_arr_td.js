@@ -306,10 +306,6 @@ function derive_stack(cur_real_stack, cur_finished_stack_frames, cur_i, cur_j, c
       vis, cur_real_stack, cur_finished_stack_frames,
       cur_i, cur_j, cur_pivot_index, cur_depth, cur_array, cur_B
     ) => {
-      console.log(`Depth ${cur_depth}: Real stack has ${cur_real_stack.length} frames`);
-      for (let i = 0; i < cur_real_stack.length; i++) {
-        console.log(`  Frame ${i}: [${cur_real_stack[i]}]`);
-      }
       if (cur_i === -1) cur_i = undefined;
       if (cur_j === -1) cur_j = undefined;
     

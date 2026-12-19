@@ -348,15 +348,6 @@ export default {
     // const hull = findConvexHull(points);
     const hull = convexHull(coords, coords.length, E);
     
-    // Output the result to console for now
-    if (hull.length === 1 && hull[0][0] === -1) {
-        console.log(-1);
-    } else {
-        hull.forEach(point => {
-            console.log(`${point[0]}, ${point[1]}`);
-        });
-    }
-
   }
   , 
 

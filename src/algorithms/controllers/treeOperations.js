@@ -22,12 +22,10 @@ export function operationChunker(chunker, type) {
 // used for iterative BST (see binaryTreeInsertion.js); only used for
 // recursive BST and AVL trees
 function createTreeOperationsController({ avl = false, recursive = false } = {}) {
-console.log('createTreeOperationsController', avl, recursive);
   const insertion = avl ? avlInsertion : recursive ? recursiveInsertion : bstInsertion;
   return {
     initVisualisers: () => insertion.initVisualisers({ visualiser: {} }),
     run(chunker, { operations = [], nodes = [] }) {
-console.log('TreeOperationsController', avl, recursive, operations, nodes);
       const sequence = operations.length ? operations : nodes.map(value => ({ type: 'insert', value }));
       let root = null;
       sequence.forEach(({ type, value }, index) => {

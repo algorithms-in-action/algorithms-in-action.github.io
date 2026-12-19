@@ -115,7 +115,6 @@ class MaskRenderer extends Renderer {
     }
     let extra = <div/>;
     if (addBase4) {
-       console.log([highlight,highlight.map((b) => Math.trunc(parseInt(b)/2))]);
         extra =
             <BinaryRenderer
               header={"Base 4"}

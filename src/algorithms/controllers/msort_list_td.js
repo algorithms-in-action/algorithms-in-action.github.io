@@ -154,7 +154,6 @@ function hideArrayRows() {
   });
 
   document.querySelectorAll('[class*="Ellipsis_ellipsis__"]').forEach(el => {
-    console.log("hi")
     if (el.textContent.trim() === 'Call Stack') {
       el.style.visibility = 'hidden';
     }

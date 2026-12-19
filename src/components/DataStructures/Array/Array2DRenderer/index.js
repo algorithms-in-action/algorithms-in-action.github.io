@@ -92,7 +92,7 @@ ScrollToHighlight.propTypes = {
 }
 
 const handleMouseEnter = (id) => {
-  console.log(id);
+  // console.log(id);
 }
 
 class Array2DRenderer extends Renderer {

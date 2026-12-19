@@ -707,7 +707,6 @@ export default {
               (vis, insertions, prevIdx, table) => {
                 vis.array.unfill(INDEX, 0, undefined, table.length - 1); // Reset any coloring of slots
                 vis.array.showKth({key: item, type: HASH_TYPE.BulkInsert, insertions: insertions, increment: ""});
-console.log(table.length, PRIMES[POINTER_CUT_OFF], prevIdx, POINTER);
                 // if (table.length <= PRIMES[POINTER_CUT_OFF]) {
                   // vis.array.assignVariable("", POINTER, prevIdx, POINTER_VALUE); // Hide pointer
                 // }

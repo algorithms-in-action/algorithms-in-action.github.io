@@ -150,7 +150,6 @@ class LinkedListTracer extends Tracer {
       const node = new ListNode(v, k);
 
       node.pos.x = this.layout.start.x + i * this.layout.gap;
-console.log('Set', i, node.pos.x);
       node.pos.y = this.layout.start.y;
 
       if (prevKey) this.nodes.get(prevKey).nextKey = k;
@@ -439,7 +438,6 @@ console.log('Set', i, node.pos.x);
           y: referenceY,
         };
         referenceNode.referenceKey = this.indexToKey.get(head) || null;
-console.log('Ref ', x, referenceY);
       }
 
       run.forEach((node, i) => {
@@ -447,7 +445,6 @@ console.log('Ref ', x, referenceY);
           x: x + i * this.layout.gap,
           y: dataY,
         };
-console.log('Node ', x + i * this.layout.gap, dataY);
       });
 
       x += Math.max(run.length, 1) * this.layout.gap + runGap;

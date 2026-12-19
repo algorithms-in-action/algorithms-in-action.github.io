@@ -186,7 +186,7 @@ class GraphRendererRect extends Renderer {
           break;
         }
       }
-      console.log(`i=${lasthighlighti.id}\tj=${lasthighlightj.id}`);
+      // console.log(`i=${lasthighlighti.id}\tj=${lasthighlightj.id}`);
     }
 
     return (
